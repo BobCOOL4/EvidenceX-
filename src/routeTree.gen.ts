@@ -10,33 +10,375 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BusinessRouteImport } from './routes/business'
+import { Route as ExpertsRouteImport } from './routes/experts'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProductRouteImport } from './routes/product'
+import { Route as ResearchRouteImport } from './routes/research'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminExpertsRouteImport } from './routes/admin.experts'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminResearchRouteImport } from './routes/admin.research'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppHistoryRouteImport } from './routes/app.history'
+import { Route as AppOrdersRouteImport } from './routes/app.orders'
+import { Route as AppProRouteImport } from './routes/app.pro'
+import { Route as AppProfileRouteImport } from './routes/app.profile'
+import { Route as ExpertDashboardRouteImport } from './routes/expert.dashboard'
+import { Route as ExpertEarningsRouteImport } from './routes/expert.earnings'
+import { Route as ExpertOrdersRouteImport } from './routes/expert.orders'
+import { Route as ExpertProfileRouteImport } from './routes/expert.profile'
+import { Route as ExpertServicesRouteImport } from './routes/expert.services'
+import { Route as AppExpertsIndexRouteImport } from './routes/app.experts.index'
+import { Route as AppExpertsIdRouteImport } from './routes/app.experts.$id'
+import { Route as AppReportIdIndexRouteImport } from './routes/app.report.$id.index'
+import { Route as AppReportIdProRouteImport } from './routes/app.report.$id.pro'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertsRoute = ExpertsRouteImport.update({
+  id: '/experts',
+  path: '/experts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductRoute = ProductRouteImport.update({
+  id: '/product',
+  path: '/product',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchRoute = ResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/admin/analytics',
+  path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminExpertsRoute = AdminExpertsRouteImport.update({
+  id: '/admin/experts',
+  path: '/admin/experts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResearchRoute = AdminResearchRouteImport.update({
+  id: '/admin/research',
+  path: '/admin/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/app/',
+  path: '/app/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppHistoryRoute = AppHistoryRouteImport.update({
+  id: '/app/history',
+  path: '/app/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppOrdersRoute = AppOrdersRouteImport.update({
+  id: '/app/orders',
+  path: '/app/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppProRoute = AppProRouteImport.update({
+  id: '/app/pro',
+  path: '/app/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/app/profile',
+  path: '/app/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertDashboardRoute = ExpertDashboardRouteImport.update({
+  id: '/expert/dashboard',
+  path: '/expert/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertEarningsRoute = ExpertEarningsRouteImport.update({
+  id: '/expert/earnings',
+  path: '/expert/earnings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertOrdersRoute = ExpertOrdersRouteImport.update({
+  id: '/expert/orders',
+  path: '/expert/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertProfileRoute = ExpertProfileRouteImport.update({
+  id: '/expert/profile',
+  path: '/expert/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertServicesRoute = ExpertServicesRouteImport.update({
+  id: '/expert/services',
+  path: '/expert/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppExpertsIndexRoute = AppExpertsIndexRouteImport.update({
+  id: '/app/experts/',
+  path: '/app/experts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppExpertsIdRoute = AppExpertsIdRouteImport.update({
+  id: '/app/experts/$id',
+  path: '/app/experts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppReportIdIndexRoute = AppReportIdIndexRouteImport.update({
+  id: '/app/report/$id/',
+  path: '/app/report/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppReportIdProRoute = AppReportIdProRouteImport.update({
+  id: '/app/report/$id/pro',
+  path: '/app/report/$id/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/business': typeof BusinessRoute
+  '/experts': typeof ExpertsRoute
+  '/privacy': typeof PrivacyRoute
+  '/product': typeof ProductRoute
+  '/research': typeof ResearchRoute
+  '/terms': typeof TermsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/experts': typeof AdminExpertsRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/research': typeof AdminResearchRoute
+  '/app/history': typeof AppHistoryRoute
+  '/app/orders': typeof AppOrdersRoute
+  '/app/pro': typeof AppProRoute
+  '/app/profile': typeof AppProfileRoute
+  '/expert/dashboard': typeof ExpertDashboardRoute
+  '/expert/earnings': typeof ExpertEarningsRoute
+  '/expert/orders': typeof ExpertOrdersRoute
+  '/expert/profile': typeof ExpertProfileRoute
+  '/expert/services': typeof ExpertServicesRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
+  '/app/experts/$id': typeof AppExpertsIdRoute
+  '/app/experts/': typeof AppExpertsIndexRoute
+  '/app/report/$id/pro': typeof AppReportIdProRoute
+  '/app/report/$id/': typeof AppReportIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/business': typeof BusinessRoute
+  '/experts': typeof ExpertsRoute
+  '/privacy': typeof PrivacyRoute
+  '/product': typeof ProductRoute
+  '/research': typeof ResearchRoute
+  '/terms': typeof TermsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/experts': typeof AdminExpertsRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/research': typeof AdminResearchRoute
+  '/app/history': typeof AppHistoryRoute
+  '/app/orders': typeof AppOrdersRoute
+  '/app/pro': typeof AppProRoute
+  '/app/profile': typeof AppProfileRoute
+  '/expert/dashboard': typeof ExpertDashboardRoute
+  '/expert/earnings': typeof ExpertEarningsRoute
+  '/expert/orders': typeof ExpertOrdersRoute
+  '/expert/profile': typeof ExpertProfileRoute
+  '/expert/services': typeof ExpertServicesRoute
+  '/admin': typeof AdminIndexRoute
+  '/app': typeof AppIndexRoute
+  '/app/experts/$id': typeof AppExpertsIdRoute
+  '/app/experts': typeof AppExpertsIndexRoute
+  '/app/report/$id/pro': typeof AppReportIdProRoute
+  '/app/report/$id': typeof AppReportIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/business': typeof BusinessRoute
+  '/experts': typeof ExpertsRoute
+  '/privacy': typeof PrivacyRoute
+  '/product': typeof ProductRoute
+  '/research': typeof ResearchRoute
+  '/terms': typeof TermsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/experts': typeof AdminExpertsRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/research': typeof AdminResearchRoute
+  '/app/history': typeof AppHistoryRoute
+  '/app/orders': typeof AppOrdersRoute
+  '/app/pro': typeof AppProRoute
+  '/app/profile': typeof AppProfileRoute
+  '/expert/dashboard': typeof ExpertDashboardRoute
+  '/expert/earnings': typeof ExpertEarningsRoute
+  '/expert/orders': typeof ExpertOrdersRoute
+  '/expert/profile': typeof ExpertProfileRoute
+  '/expert/services': typeof ExpertServicesRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
+  '/app/experts/$id': typeof AppExpertsIdRoute
+  '/app/experts/': typeof AppExpertsIndexRoute
+  '/app/report/$id/pro': typeof AppReportIdProRoute
+  '/app/report/$id/': typeof AppReportIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/business'
+    | '/experts'
+    | '/privacy'
+    | '/product'
+    | '/research'
+    | '/terms'
+    | '/admin/analytics'
+    | '/admin/experts'
+    | '/admin/orders'
+    | '/admin/research'
+    | '/app/history'
+    | '/app/orders'
+    | '/app/pro'
+    | '/app/profile'
+    | '/expert/dashboard'
+    | '/expert/earnings'
+    | '/expert/orders'
+    | '/expert/profile'
+    | '/expert/services'
+    | '/admin/'
+    | '/app/'
+    | '/app/experts/$id'
+    | '/app/experts/'
+    | '/app/report/$id/pro'
+    | '/app/report/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/business'
+    | '/experts'
+    | '/privacy'
+    | '/product'
+    | '/research'
+    | '/terms'
+    | '/admin/analytics'
+    | '/admin/experts'
+    | '/admin/orders'
+    | '/admin/research'
+    | '/app/history'
+    | '/app/orders'
+    | '/app/pro'
+    | '/app/profile'
+    | '/expert/dashboard'
+    | '/expert/earnings'
+    | '/expert/orders'
+    | '/expert/profile'
+    | '/expert/services'
+    | '/admin'
+    | '/app'
+    | '/app/experts/$id'
+    | '/app/experts'
+    | '/app/report/$id/pro'
+    | '/app/report/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/business'
+    | '/experts'
+    | '/privacy'
+    | '/product'
+    | '/research'
+    | '/terms'
+    | '/admin/analytics'
+    | '/admin/experts'
+    | '/admin/orders'
+    | '/admin/research'
+    | '/app/history'
+    | '/app/orders'
+    | '/app/pro'
+    | '/app/profile'
+    | '/expert/dashboard'
+    | '/expert/earnings'
+    | '/expert/orders'
+    | '/expert/profile'
+    | '/expert/services'
+    | '/admin/'
+    | '/app/'
+    | '/app/experts/$id'
+    | '/app/experts/'
+    | '/app/report/$id/pro'
+    | '/app/report/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BusinessRoute: typeof BusinessRoute
+  ExpertsRoute: typeof ExpertsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ProductRoute: typeof ProductRoute
+  ResearchRoute: typeof ResearchRoute
+  TermsRoute: typeof TermsRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminExpertsRoute: typeof AdminExpertsRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminResearchRoute: typeof AdminResearchRoute
+  AppHistoryRoute: typeof AppHistoryRoute
+  AppOrdersRoute: typeof AppOrdersRoute
+  AppProRoute: typeof AppProRoute
+  AppProfileRoute: typeof AppProfileRoute
+  ExpertDashboardRoute: typeof ExpertDashboardRoute
+  ExpertEarningsRoute: typeof ExpertEarningsRoute
+  ExpertOrdersRoute: typeof ExpertOrdersRoute
+  ExpertProfileRoute: typeof ExpertProfileRoute
+  ExpertServicesRoute: typeof ExpertServicesRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppExpertsIdRoute: typeof AppExpertsIdRoute
+  AppExpertsIndexRoute: typeof AppExpertsIndexRoute
+  AppReportIdProRoute: typeof AppReportIdProRoute
+  AppReportIdIndexRoute: typeof AppReportIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +390,219 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experts': {
+      id: '/experts'
+      path: '/experts'
+      fullPath: '/experts'
+      preLoaderRoute: typeof ExpertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product': {
+      id: '/product'
+      path: '/product'
+      fullPath: '/product'
+      preLoaderRoute: typeof ProductRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research': {
+      id: '/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/experts': {
+      id: '/admin/experts'
+      path: '/admin/experts'
+      fullPath: '/admin/experts'
+      preLoaderRoute: typeof AdminExpertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/research': {
+      id: '/admin/research'
+      path: '/admin/research'
+      fullPath: '/admin/research'
+      preLoaderRoute: typeof AdminResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/app'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/history': {
+      id: '/app/history'
+      path: '/app/history'
+      fullPath: '/app/history'
+      preLoaderRoute: typeof AppHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/orders': {
+      id: '/app/orders'
+      path: '/app/orders'
+      fullPath: '/app/orders'
+      preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/pro': {
+      id: '/app/pro'
+      path: '/app/pro'
+      fullPath: '/app/pro'
+      preLoaderRoute: typeof AppProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/app/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expert/dashboard': {
+      id: '/expert/dashboard'
+      path: '/expert/dashboard'
+      fullPath: '/expert/dashboard'
+      preLoaderRoute: typeof ExpertDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expert/earnings': {
+      id: '/expert/earnings'
+      path: '/expert/earnings'
+      fullPath: '/expert/earnings'
+      preLoaderRoute: typeof ExpertEarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expert/orders': {
+      id: '/expert/orders'
+      path: '/expert/orders'
+      fullPath: '/expert/orders'
+      preLoaderRoute: typeof ExpertOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expert/profile': {
+      id: '/expert/profile'
+      path: '/expert/profile'
+      fullPath: '/expert/profile'
+      preLoaderRoute: typeof ExpertProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expert/services': {
+      id: '/expert/services'
+      path: '/expert/services'
+      fullPath: '/expert/services'
+      preLoaderRoute: typeof ExpertServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/experts/': {
+      id: '/app/experts/'
+      path: '/app/experts'
+      fullPath: '/app/experts/'
+      preLoaderRoute: typeof AppExpertsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/experts/$id': {
+      id: '/app/experts/$id'
+      path: '/app/experts/$id'
+      fullPath: '/app/experts/$id'
+      preLoaderRoute: typeof AppExpertsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/report/$id/': {
+      id: '/app/report/$id/'
+      path: '/app/report/$id'
+      fullPath: '/app/report/$id/'
+      preLoaderRoute: typeof AppReportIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/report/$id/pro': {
+      id: '/app/report/$id/pro'
+      path: '/app/report/$id/pro'
+      fullPath: '/app/report/$id/pro'
+      preLoaderRoute: typeof AppReportIdProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BusinessRoute: BusinessRoute,
+  ExpertsRoute: ExpertsRoute,
+  PrivacyRoute: PrivacyRoute,
+  ProductRoute: ProductRoute,
+  ResearchRoute: ResearchRoute,
+  TermsRoute: TermsRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminExpertsRoute: AdminExpertsRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
+  AdminResearchRoute: AdminResearchRoute,
+  AppHistoryRoute: AppHistoryRoute,
+  AppOrdersRoute: AppOrdersRoute,
+  AppProRoute: AppProRoute,
+  AppProfileRoute: AppProfileRoute,
+  ExpertDashboardRoute: ExpertDashboardRoute,
+  ExpertEarningsRoute: ExpertEarningsRoute,
+  ExpertOrdersRoute: ExpertOrdersRoute,
+  ExpertProfileRoute: ExpertProfileRoute,
+  ExpertServicesRoute: ExpertServicesRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppExpertsIdRoute: AppExpertsIdRoute,
+  AppExpertsIndexRoute: AppExpertsIndexRoute,
+  AppReportIdProRoute: AppReportIdProRoute,
+  AppReportIdIndexRoute: AppReportIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

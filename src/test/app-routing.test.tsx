@@ -14,4 +14,19 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it.each([
+    ["/product", "/product"], ["/research", "/research"], ["/experts", "/experts"],
+    ["/business", "/business"], ["/about", "/about"], ["/app", "/app/"],
+    ["/app/report/nova", "/app/report/$id/"], ["/app/report/nova/pro", "/app/report/$id/pro"],
+    ["/app/experts", "/app/experts/"], ["/app/experts/e1", "/app/experts/$id"],
+    ["/app/orders", "/app/orders"], ["/app/profile", "/app/profile"],
+    ["/expert/dashboard", "/expert/dashboard"], ["/expert/services", "/expert/services"],
+    ["/expert/orders", "/expert/orders"], ["/expert/profile", "/expert/profile"],
+    ["/expert/earnings", "/expert/earnings"], ["/admin", "/admin/"],
+    ["/admin/experts", "/admin/experts"], ["/admin/orders", "/admin/orders"],
+    ["/admin/research", "/admin/research"], ["/admin/analytics", "/admin/analytics"],
+  ])("resolves the requested EvidenceX page %s", (path, expectedId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(expectedId);
+  });
 });

@@ -1,0 +1,51 @@
+import { z } from "zod";
+const expertSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  english: z.string(),
+  field: z.string(),
+  title: z.string(),
+  bio: z.string(),
+  price: z.number().nonnegative(),
+  rating: z.number(),
+  count: z.number(),
+  response: z.string(),
+  online: z.boolean(),
+  review: z.enum(["pending", "approved", "materials", "rejected"]),
+  avatar: z.number(),
+  services: z.array(z.string()),
+});
+const researchSchema = z.object({
+  id: z.string(),
+  subject: z.string(),
+  type: z.string(),
+  mode: z.enum(["normal", "pro"]),
+  created: z.string(),
+  status: z.literal("completed"),
+});
+const orderSchema = z.object({
+  id: z.string(),
+  expertId: z.string(),
+  subject: z.string(),
+  service: z.string(),
+  amount: z.number().nonnegative(),
+  commission: z.number().min(0).max(100),
+  status: z.enum(["pending", "accepted", "active", "review", "completed", "cancelled"]),
+  created: z.string(),
+  requirement: z.string(),
+  delivery: z.string(),
+  evidence: z.string(),
+  opinion: z.string(),
+  rating: z.number(),
+  feedback: z.string(),
+});
+export const demoStateSchema = z.object({
+  experts: z.array(expertSchema),
+  research: z.array(researchSchema),
+  orders: z.array(orderSchema),
+  dailyLimit: z.number(),
+  schedule: z.string(),
+  servicePrice: z.number(),
+  profileName: z.string(),
+  profileBio: z.string(),
+});
