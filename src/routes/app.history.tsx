@@ -4,7 +4,7 @@ import { z } from "zod";
 import { pageHead } from "@/lib/demo/head";
 export const Route = createFileRoute("/app/history")({
   validateSearch: z.object({ q: z.string().optional() }),
-  head: () => pageHead("我的研究", "查看、筛选与管理本地 Demo 研究记录。"),
+  head: () => pageHead("history"),
   component: Page,
 });
 function Page() {

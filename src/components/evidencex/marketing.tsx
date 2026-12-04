@@ -5,8 +5,6 @@ import {
   Check,
   Cpu,
   FileCheck2,
-  Fingerprint,
-  GitBranch,
   Globe2,
   Layers3,
   Network,
@@ -19,248 +17,332 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useDemo } from "@/lib/demo/store";
 import { commissionSplit, evidence } from "@/lib/demo/model";
-import { DemoLabel, EvidenceList, PageHeading, Preview } from "./common";
-import { ExpertCard } from "./experts";
-const values = [
-  {
-    icon: Sparkles,
-    title: "AI Research",
-    zh: "从复杂信息中，找到关键证据。",
-    text: "自动收集公开信息、拆解研究问题、交叉核验来源，形成清晰、可追溯的研究报告。",
-  },
-  {
-    icon: Network,
-    title: "Human Expertise",
-    zh: "让专业经验，补全 AI 的边界。",
-    text: "连接专业领域顾问，按需提供报告解读、独立复核与定制研究服务。",
-  },
-  {
-    icon: FileCheck2,
-    title: "Evidence-based Decision",
-    zh: "不止一个结论，更有判断依据。",
-    text: "每项重要发现都关联原始证据、来源和核验状态，清晰区分事实、推断与未确认信息。",
-  },
+import { useDemoI18n } from "@/lib/demo/localize";
+import { DemoLabel, EvidenceList, PageHeading, Preview, Status } from "./common";
+
+const valueContent = [
+  { icon: Sparkles, title: "AI Research", key: "ai" },
+  { icon: FileCheck2, title: "Evidence-based Research", key: "evidence" },
+  { icon: Network, title: "Optional Human Expertise", key: "human" },
 ];
+const engineKeys = [
+  "project",
+  "contract",
+  "wallet",
+  "flow",
+  "token",
+  "development",
+  "evidence",
+  "report",
+];
+
+function RevenueGrid() {
+  const { t } = useDemoI18n();
+  const items = [
+    { icon: Zap, key: "subscription" },
+    { icon: Network, key: "commission" },
+    { icon: Globe2, key: "enterprise" },
+    { icon: Layers3, key: "api" },
+  ];
+  return (
+    <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
+      {items.map((item) => (
+        <div key={item.key} className="value-item">
+          <item.icon size={22} className="text-primary mb-5" />
+          <h3 className="text-sm">{t(`business.revenue.${item.key}`)}</h3>
+          <p className="text-[10px]">{t(`business.revenueEn.${item.key}`)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Expansion() {
+  const { t } = useDemoI18n();
+  return (
+    <div className="mt-14 border-t border-border pt-7">
+      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+        <h3 className="text-sm">{t("expansion.title")}</h3>
+        <span className="text-[10px] text-muted-foreground">{t("expansion.plan")}</span>
+      </div>
+      <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
+        {["web3", "ai", "trade", "supply"].map((key, index) => (
+          <div key={key}>
+            <p className="text-[10px] text-muted-foreground font-mono mb-3">
+              PHASE 0{index + 1}
+              {index === 0 ? ` · ${t("expansion.first")}` : ""}
+            </p>
+            <p
+              className={`text-xs ${index === 0 ? "text-primary font-semibold" : "text-muted-foreground"}`}
+            >
+              {t(`expansion.${key}`)}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="text-[10px] text-muted-foreground mt-6">{t("expansion.note")}</p>
+    </div>
+  );
+}
+
+function ModeComparison() {
+  const { t } = useDemoI18n();
+  return (
+    <section className="section container-page">
+      <div className="section-top">
+        <div>
+          <div className="eyebrow">START SIMPLE, GO DEEPER</div>
+          <h2>{t("home.compareTitle")}</h2>
+        </div>
+        <p className="text-xs text-muted-foreground">{t("home.compareDescription")}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-8 two-col">
+        {(["normal", "pro"] as const).map((mode) => (
+          <div
+            className={`border-t pt-6 ${mode === "normal" ? "border-primary" : "border-border"}`}
+            key={mode}
+          >
+            <div className="flex justify-between gap-3">
+              <h3 className="text-lg">{t(`research.${mode}Mode`)}</h3>
+              <span className="tag">{t(`home.${mode}Tag`)}</span>
+            </div>
+            <p className="section-description">{t(`home.${mode}Description`)}</p>
+            <ul className="space-y-3 mt-5 text-xs text-muted-foreground">
+              {[0, 1, 2].map((index) => (
+                <li className="flex gap-2 items-center" key={index}>
+                  <Check
+                    size={13}
+                    className={mode === "normal" ? "text-success" : "text-primary"}
+                  />
+                  {t(`home.${mode}Point${index}`)}
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="link" className="px-0 mt-5">
+              {mode === "normal" ? (
+                <Link to="/app/report/$id" params={{ id: "nova" }}>
+                  {t("home.viewNormal")} <ArrowRight />
+                </Link>
+              ) : (
+                <Link to="/app/report/$id/pro" params={{ id: "nova" }}>
+                  {t("home.viewPro")} <ArrowRight />
+                </Link>
+              )}
+            </Button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OptionalExpert() {
+  const { t } = useDemoI18n();
+  return (
+    <section className="section bg-muted border-y border-border">
+      <div className="container-page optional-expert">
+        <div className="value-icon">
+          <Network size={22} />
+        </div>
+        <div>
+          <div className="eyebrow">OPTIONAL HUMAN REVIEW</div>
+          <h2>{t("home.expertTitle")}</h2>
+          <p className="section-description">{t("home.expertDescription")}</p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/experts">
+            {t("home.expertButton")} <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
-  const { state } = useDemo();
+  const { t, evidenceItem } = useDemoI18n();
+  const [demoSubject, setDemoSubject] = useState("Nova Protocol");
   return (
     <>
       <section className="hero">
         <div className="hero-grid" />
-        <div className="container-page">
+        <div className="container-page hero-layout">
           <div className="hero-heading fade-in">
-            <div className="eyebrow justify-center">
-              <span className="size-1.5 rounded-full bg-primary" /> AI RESEARCH × HUMAN EXPERTISE
+            <div className="eyebrow">
+              <span className="size-1.5 rounded-full bg-primary" />
+              AI RESEARCH FOR EVERYONE
             </div>
             <h1>
-              让每个人都能获得
-              <br />
-              <span>专业研究能力。</span>
+              {t("home.heroTitle")}
+              <span>{t("home.heroTitleAccent")}</span>
             </h1>
-            <p className="hero-copy">
-              EvidenceX 将 AI 深度研究与专业人士的经验连接起来，
-              <br className="hide-mobile" />
-              让复杂的信息调查、专业分析与人工复核，变得简单、透明、高效。
-            </p>
-            <div className="flex justify-center gap-3">
+            <p className="hero-copy">{t("home.heroCopy")}</p>
+            <div className="flex gap-3 flex-wrap">
               <Button asChild size="lg">
                 <Link to="/app">
                   <Sparkles />
-                  开始 AI 研究 <ArrowRight />
+                  {t("common.startAiResearch")} <ArrowRight />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link to="/business">
-                  了解平台模式 <ArrowRight />
+                <Link to="/product">
+                  {t("home.learnProduct")} <ArrowRight />
                 </Link>
               </Button>
             </div>
             <div className="hero-kicker">
-              <span className="flex gap-1.5 items-center">
-                <Check size={12} />
-                基于证据的研究
-              </span>
-              <span className="flex gap-1.5 items-center">
-                <Check size={12} />
-                按需连接真人专家
-              </span>
-              <span className="flex gap-1.5 items-center">
-                <Check size={12} />
-                Web3 首期领域
-              </span>
+              {["evidence", "simple", "optional"].map((key) => (
+                <span className="flex gap-1.5 items-center" key={key}>
+                  <Check size={12} />
+                  {t(`home.kicker.${key}`)}
+                </span>
+              ))}
             </div>
           </div>
           <Preview />
         </div>
       </section>
+
       <section className="section container-page">
         <div className="section-top">
           <div>
-            <div className="eyebrow">RESEARCH, REIMAGINED</div>
-            <h2>从信息调查，到专业判断。</h2>
+            <div className="eyebrow">FROM A QUESTION TO A CLEAR ANSWER</div>
+            <h2>{t("home.inputTitle")}</h2>
+            <p className="section-description">{t("home.inputDescription")}</p>
           </div>
-          <p className="text-xs text-muted-foreground leading-7">
-            AI 的研究效率，人的专业经验。
-            <br />
-            在同一个平台，形成完整的决策依据。
-          </p>
         </div>
-        <div className="value-grid">
-          {values.map((v, i) => (
-            <div className="value-item" key={v.title}>
-              <span className="number">0{i + 1}</span>
-              <div className="value-icon">
-                <v.icon size={21} />
+        <div className="home-input-demo panel">
+          <div className="flex items-center gap-2 text-primary mb-4">
+            <Sparkles size={18} />
+            <span className="text-xs font-semibold">{t("workspace.newResearch")}</span>
+          </div>
+          <label className="sr-only" htmlFor="home-research-demo">
+            {t("workspace.subject")}
+          </label>
+          <textarea
+            id="home-research-demo"
+            value={demoSubject}
+            onChange={(event) => setDemoSubject(event.target.value)}
+            className="research-input"
+            placeholder={t("workspace.placeholder")}
+          />
+          <div className="flex justify-between items-center gap-4 flex-wrap border-t border-border pt-5">
+            <div className="flex gap-2 flex-wrap">
+              {["project", "token", "wallet"].map((key) => (
+                <span className="tag" key={key}>
+                  {t(`research.type.${key}`)}
+                </span>
+              ))}
+            </div>
+            <Button asChild>
+              <Link to="/app">
+                {t("home.tryResearch")} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-muted border-y border-border">
+        <div className="container-page">
+          <div className="section-top">
+            <div>
+              <div className="eyebrow">A REPORT YOU CAN UNDERSTAND</div>
+              <h2>{t("home.reportTitle")}</h2>
+              <p className="section-description">{t("home.reportDescription")}</p>
+            </div>
+            <Button asChild variant="outline">
+              <Link to="/app/report/$id" params={{ id: "nova" }}>
+                {t("home.fullReport")} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <div className="home-report panel">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="size-10 rounded-md bg-brand text-brand-foreground grid place-items-center text-xl font-bold">
+                N
               </div>
-              <h3>{v.title}</h3>
-              <p className="font-medium text-foreground mb-2">{v.zh}</p>
-              <p>{v.text}</p>
+              <div>
+                <h3>Nova Protocol</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t("data.projectMeta")}</p>
+              </div>
+            </div>
+            <div className="conclusion">
+              <span className="text-xs font-semibold text-primary">
+                {t("report.oneLineConclusion")}
+              </span>
+              <p className="text-sm mt-2">{t("report.conclusion")}</p>
+            </div>
+            <div>
+              {[evidence[1], evidence[2], evidence[4]].map(
+                (item, index) =>
+                  item && (
+                    <div className="evidence-row" key={item.id}>
+                      <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
+                      <div className="flex-1">
+                        <h3>{evidenceItem(item).title}</h3>
+                        <p>{evidenceItem(item).source}</p>
+                      </div>
+                      <Status value={item.status} />
+                    </div>
+                  ),
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <ModeComparison />
+
+      <section className="section bg-muted border-y border-border">
+        <div className="container-page grid grid-cols-2 gap-10 two-col">
+          <div>
+            <div className="eyebrow">THE EVIDENCE LAYER</div>
+            <h2>{t("home.evidenceTitle")}</h2>
+            <p className="section-description">{t("home.evidenceDescription")}</p>
+            <Button asChild variant="link" className="px-0 mt-5">
+              <Link to="/product">
+                {t("home.evidenceButton")} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <div className="panel">
+            <EvidenceList limit={3} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section container-page">
+        <div className="section-top">
+          <div>
+            <div className="eyebrow">AI RESEARCH ENGINE</div>
+            <h2>{t("home.engineTitle")}</h2>
+            <p className="section-description">{t("home.engineDescription")}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-5">
+          {engineKeys.map((key) => (
+            <div className="value-item" key={key}>
+              <Cpu size={19} className="text-primary mb-4" />
+              <h3 className="text-sm">{t(`engine.${key}`)}</h3>
             </div>
           ))}
         </div>
       </section>
-      <section className="section bg-muted border-y border-border">
-        <div className="container-page">
-          <div className="section-top">
-            <div>
-              <div className="eyebrow">ONE CONNECTED WORKFLOW</div>
-              <h2>一次研究，一条完整的证据链。</h2>
-              <p className="section-description">从一个问题出发，按需深入，让每一步都有据可查。</p>
-            </div>
-            <Button asChild variant="outline">
-              <Link to="/product">
-                探索产品能力 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="workflow bg-background">
-            {[
-              {
-                icon: Search,
-                title: "提交研究需求",
-                text: "项目、代币、合约或钱包地址",
-                tag: "Nova Protocol",
-              },
-              {
-                icon: Cpu,
-                title: "AI 调查与证据整理",
-                text: "公开资料 · 交叉验证 · 研究报告",
-                tag: "5 项证据已整理",
-              },
-              {
-                icon: Layers3,
-                title: "按需深入专业研究",
-                text: "合约、持仓、资金与开发活动",
-                tag: "6 大研究维度",
-              },
-              {
-                icon: Network,
-                title: "专家解读与独立复核",
-                text: "专业补充 · 最终交付 · 用户评价",
-                tag: "AI + 人类专业判断",
-              },
-            ].map((v, i) => (
-              <div className="workflow-item" key={v.title}>
-                <div className="flex justify-between text-primary">
-                  <v.icon size={22} />
-                  <span className="text-[10px] font-mono text-muted-foreground">0{i + 1}</span>
-                </div>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
-                <span className="tag mt-5">{v.tag}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
+      <OptionalExpert />
+
       <section className="section container-page">
         <div className="section-top">
           <div>
-            <div className="eyebrow">GO DEEPER, WHEN YOU NEED TO</div>
-            <h2>先看懂，再看深。</h2>
-          </div>
-          <p className="text-xs text-muted-foreground">普通模式满足日常研究，专业模式按需展开。</p>
-        </div>
-        <div className="grid grid-cols-2 gap-8 two-col">
-          <div className="border-t border-border pt-6">
-            <div className="flex justify-between">
-              <h3 className="text-lg">普通研究</h3>
-              <span className="tag">默认模式</span>
-            </div>
-            <p className="section-description">用通俗的语言，快速理解一个项目。</p>
-            <ul className="space-y-3 mt-5 text-xs text-muted-foreground">
-              {["一句话调查结论", "三个最重要的关注事项", "清晰标注的证据状态"].map((t) => (
-                <li className="flex gap-2 items-center" key={t}>
-                  <Check size={13} className="text-success" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="link" className="px-0 mt-5">
-              <Link to="/app/report/$id" params={{ id: "nova" }}>
-                查看普通报告 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="border-t border-primary pt-6">
-            <div className="flex justify-between">
-              <h3 className="text-lg">专业研究</h3>
-              <span className="tag">深入分析</span>
-            </div>
-            <p className="section-description">触发更深层的研究流程，而非简单文字扩写。</p>
-            <ul className="space-y-3 mt-5 text-xs text-muted-foreground">
-              {["六大研究维度与关联分析", "多来源证据交叉验证", "未解决问题与研究局限"].map((t) => (
-                <li className="flex gap-2 items-center" key={t}>
-                  <Check size={13} className="text-primary" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="link" className="px-0 mt-5">
-              <Link to="/app/report/$id/pro" params={{ id: "nova" }}>
-                查看专业报告 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-      <section className="section bg-muted border-y border-border">
-        <div className="container-page">
-          <div className="section-top">
-            <div>
-              <div className="eyebrow">MEET YOUR RESEARCH PARTNER</div>
-              <h2>AI 负责效率，专家负责专业判断。</h2>
-              <p className="section-description">
-                选择适合你的专业顾问，让复杂研究多一份独立解读。
-              </p>
-            </div>
-            <Button asChild variant="outline">
-              <Link to="/experts">
-                查看全部专家 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="expert-grid">
-            {state.experts.slice(0, 3).map((e) => (
-              <ExpertCard expert={e} key={e.id} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section container-page">
-        <div className="section-top">
-          <div>
-            <div className="eyebrow">BUILT FOR A CONNECTED FUTURE</div>
-            <h2>一个平台，连接研究与专业服务。</h2>
-            <p className="section-description">
-              以 Web3 为起点，构建可复用的研究工作流与专家协作体系。
-            </p>
+            <div className="eyebrow">A SUSTAINABLE RESEARCH PLATFORM</div>
+            <h2>{t("home.businessTitle")}</h2>
+            <p className="section-description">{t("home.businessDescription")}</p>
           </div>
           <Button asChild variant="outline">
             <Link to="/business">
-              查看商业模式 <ArrowRight />
+              {t("home.businessButton")} <ArrowRight />
             </Link>
           </Button>
         </div>
@@ -270,14 +352,12 @@ export function HomePage() {
       <section className="bg-accent border-t border-border py-12">
         <div className="container-page flex justify-between items-center flex-wrap gap-6">
           <div>
-            <h2 className="text-2xl font-semibold">你的下一个问题，值得专业研究。</h2>
-            <p className="text-xs text-muted-foreground mt-3">
-              Professional Research, Within Everyone’s Reach.
-            </p>
+            <h2 className="text-2xl font-semibold">{t("home.ctaTitle")}</h2>
+            <p className="text-xs text-muted-foreground mt-3">{t("common.sloganEn")}</p>
           </div>
           <Button asChild size="lg">
             <Link to="/app">
-              开始一次研究 <ArrowRight />
+              {t("home.ctaButton")} <ArrowRight />
             </Link>
           </Button>
         </div>
@@ -285,182 +365,184 @@ export function HomePage() {
     </>
   );
 }
-function RevenueGrid() {
-  return (
-    <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
-      {[
-        { icon: Zap, title: "AI 研究订阅", en: "AI Research Subscription" },
-        { icon: Network, title: "专家服务佣金", en: "Expert Service Commission" },
-        { icon: Globe2, title: "企业解决方案", en: "Enterprise Solutions" },
-        { icon: Layers3, title: "API 与数据服务", en: "API & Data Services" },
-      ].map((v) => (
-        <div key={v.title} className="value-item">
-          <v.icon size={22} className="text-primary mb-5" />
-          <h3 className="text-sm">{v.title}</h3>
-          <p className="text-[10px]">{v.en}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-function Expansion() {
-  return (
-    <div className="mt-14 border-t border-border pt-7">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm">从 Web3 出发，走向更多专业领域。</h3>
-        <span className="text-[10px] text-muted-foreground">行业扩展规划</span>
-      </div>
-      <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
-        {["Web3 / 区块链研究", "AI 技术与产品研究", "跨境贸易与企业情报", "工程、制造与供应链"].map(
-          (s, i) => (
-            <div key={s}>
-              <p className="text-[10px] text-muted-foreground font-mono mb-3">
-                PHASE 0{i + 1} {i === 0 ? "· 首期领域" : ""}
-              </p>
-              <p
-                className={`text-xs ${i === 0 ? "text-primary font-semibold" : "text-muted-foreground"}`}
-              >
-                {s}
-              </p>
-            </div>
-          ),
-        )}
-      </div>
-      <p className="text-[10px] text-muted-foreground mt-6">
-        平台能力可以复用；每个新行业仍需独立的数据源、研究规则与专家认证体系。
-      </p>
-    </div>
-  );
-}
+
 export function ProductPage() {
+  const { t } = useDemoI18n();
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="THE EVIDENCEX PLATFORM"
-        title="让研究有结构，让结论有依据。"
-        description="统一的研究引擎、可追溯的证据层与人类专业知识，共同完成一次完整研究。"
+        eyebrow="AI RESEARCH, MADE CLEAR"
+        title={t("product.title")}
+        description={t("product.description")}
         action={
           <Button asChild>
             <Link to="/app">
-              体验研究工作台 <ArrowRight />
+              {t("product.action")} <ArrowRight />
             </Link>
           </Button>
         }
       />
-      <div className="section">
-        <h2>AI Research Engine</h2>
-        <p className="section-description">专业任务模块协同工作，不是独立且完全自主的 AI 系统。</p>
-        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-5 mt-7">
-          {[
-            "Project",
-            "Contract",
-            "Wallet",
-            "Flow",
-            "Token",
-            "Development",
-            "Evidence",
-            "Report",
-          ].map((s, i) => (
-            <div className="panel" key={s}>
-              <Cpu size={22} className="text-primary mb-5" />
-              <h3 className="text-sm">{s} Agent</h3>
-              <p className="text-xs text-muted-foreground mt-3">
-                {
-                  [
-                    "项目基本面",
-                    "智能合约权限",
-                    "钱包与持仓",
-                    "资金流向",
-                    "代币经济模型",
-                    "开发活动",
-                    "证据交叉验证",
-                    "报告组织生成",
-                  ][i]
-                }
-              </p>
+      <section className="section">
+        <div className="eyebrow">01 · NORMAL AI RESEARCH</div>
+        <h2>{t("product.normalTitle")}</h2>
+        <p className="section-description">{t("product.normalDescription")}</p>
+        <div className="workflow mt-7">
+          {["input", "collect", "organize", "report"].map((key, index) => (
+            <div className="workflow-item" key={key}>
+              <span className="eyebrow">0{index + 1}</span>
+              <h3>{t(`product.steps.${key}.title`)}</h3>
+              <p>{t(`product.steps.${key}.text`)}</p>
             </div>
           ))}
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-10 two-col">
-        <div>
-          <div className="eyebrow">THE EVIDENCE LAYER</div>
-          <h2>统一证据层</h2>
-          <p className="section-description">
-            每条发现关联来源、时间、原始材料、事实属性与核验结果。
-          </p>
-          <div className="mt-6">
-            <EvidenceList />
+      </section>
+      <section className="section border-t border-border">
+        <div className="grid grid-cols-2 gap-10 two-col items-start">
+          <div>
+            <div className="eyebrow">02 · NORMAL REPORT</div>
+            <h2>{t("product.reportTitle")}</h2>
+            <p className="section-description">{t("product.reportDescription")}</p>
+            <Button asChild variant="link" className="px-0 mt-5">
+              <Link to="/app/report/$id" params={{ id: "nova" }}>
+                {t("home.fullReport")} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <div className="panel">
+            <DemoLabel />
+            <div className="conclusion">
+              <span className="text-xs font-semibold text-primary">
+                {t("report.oneLineConclusion")}
+              </span>
+              <p className="mt-2 text-sm">{t("report.conclusion")}</p>
+            </div>
+            <EvidenceList limit={3} />
           </div>
         </div>
-        <div>
-          <div className="eyebrow">PROFESSIONAL RESEARCH</div>
-          <h2>六大专业研究维度</h2>
-          <div className="grid grid-cols-2 gap-4 mt-6">
-            {["合约权限", "钱包持仓", "资金流向", "代币分配", "项目基本面", "开发活动"].map((t) => (
-              <div className="panel" key={t}>
+      </section>
+      <section className="section border-t border-border">
+        <div className="eyebrow">03 · PROFESSIONAL RESEARCH</div>
+        <h2>{t("product.proTitle")}</h2>
+        <p className="section-description">{t("product.proDescription")}</p>
+        <div className="grid grid-cols-3 max-md:grid-cols-2 gap-4 mt-6">
+          {["fundamentals", "contract", "wallet", "flow", "tokenomics", "development"].map(
+            (key) => (
+              <div className="panel" key={key}>
                 <ShieldCheck size={18} className="text-primary mb-3" />
-                <h3 className="text-sm">{t}</h3>
+                <h3 className="text-sm">{t(`product.dimensions.${key}`)}</h3>
                 <p className="text-[11px] leading-6 text-muted-foreground mt-2">
-                  多来源分析与证据核验，清楚呈现数据覆盖与研究局限。
+                  {t("product.dimensionNote")}
                 </p>
               </div>
-            ))}
-          </div>
+            ),
+          )}
         </div>
-      </div>
-      <div className="section border-t border-border mt-12">
-        <h2>Human Expert Marketplace</h2>
-        <p className="section-description">
-          不是普通客服，而是有专业领域、服务标准、订单记录与独立交付的专业服务网络。
-        </p>
-        <div className="flex gap-3 mt-7">
-          <Button asChild>
+      </section>
+      <section className="section border-t border-border grid grid-cols-2 gap-10 two-col">
+        <div>
+          <div className="eyebrow">04 · THE EVIDENCE LAYER</div>
+          <h2>{t("product.evidenceTitle")}</h2>
+          <p className="section-description">{t("product.evidenceDescription")}</p>
+        </div>
+        <EvidenceList />
+      </section>
+      <section className="section border-t border-border">
+        <div className="eyebrow">05 · AI RESEARCH ENGINE</div>
+        <h2>{t("product.engineTitle")}</h2>
+        <p className="section-description">{t("product.engineDescription")}</p>
+        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-5 mt-7">
+          {engineKeys.map((key) => (
+            <div className="panel" key={key}>
+              <Cpu size={22} className="text-primary mb-5" />
+              <h3 className="text-sm">{t(`engine.${key}`)}</h3>
+              <p className="text-xs text-muted-foreground mt-3">{t(`engineDetail.${key}`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="section border-t border-border">
+        <div className="eyebrow">06 · OPTIONAL HUMAN EXPERTISE</div>
+        <h2>{t("product.expertTitle")}</h2>
+        <p className="section-description">{t("product.expertDescription")}</p>
+        <div className="flex gap-3 mt-7 flex-wrap">
+          <Button asChild variant="outline">
             <Link to="/experts">
-              寻找专业顾问 <ArrowRight />
+              {t("product.expertButton")} <ArrowRight />
             </Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link to="/expert/dashboard">体验专家工作台</Link>
+          <Button asChild variant="ghost">
+            <Link to="/expert/dashboard">{t("product.expertWorkspace")}</Link>
           </Button>
         </div>
+      </section>
+    </div>
+  );
+}
+
+export function HowItWorksPage() {
+  const { t } = useDemoI18n();
+  return (
+    <div className="container-page section fade-in">
+      <PageHeading
+        eyebrow="HOW EVIDENCEX WORKS"
+        title={t("how.title")}
+        description={t("how.description")}
+        action={
+          <Button asChild>
+            <Link to="/app">
+              {t("common.startAiResearch")} <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
+      <div className="section grid grid-cols-3 gap-6 max-md:grid-cols-1">
+        {["normal", "pro", "expert"].map((key, index) => (
+          <div className="panel" key={key}>
+            <span className="eyebrow">0{index + 1}</span>
+            <h2 className="text-xl mt-5">{t(`how.${key}.title`)}</h2>
+            <p className="text-sm leading-8 text-muted-foreground mt-4">{t(`how.${key}.text`)}</p>
+            {index === 0 && <span className="tag mt-5">{t("research.default")}</span>}
+          </div>
+        ))}
+      </div>
+      <div className="panel">
+        <h2 className="panel-title">{t("how.trustTitle")}</h2>
+        <p className="text-sm leading-8 text-muted-foreground">{t("how.trustText")}</p>
       </div>
     </div>
   );
 }
+
 export function ResearchPage() {
+  const { t } = useDemoI18n();
   return (
     <div className="container-page section fade-in">
       <PageHeading
         eyebrow="RESEARCH IN PRACTICE"
-        title="一份结论背后，应该有一条证据链。"
-        description="通过虚构的 Nova Protocol，体验从简明调查到专业复核的完整研究流程。"
+        title={t("cases.title")}
+        description={t("cases.description")}
         action={<DemoLabel />}
       />
       <div className="grid grid-cols-2 gap-7 mt-10 two-col">
-        {["普通研究报告", "专业研究报告"].map((t, i) => (
-          <div className="panel" key={t}>
+        {(["normal", "pro"] as const).map((mode, index) => (
+          <div className="panel" key={mode}>
             <div className="flex justify-between">
-              <span className="tag">{i ? "专业模式" : "普通模式"}</span>
+              <span className="tag">{t(`research.${mode}Mode`)}</span>
               <DemoLabel />
             </div>
             <h2 className="text-2xl mt-7 mb-3">Nova Protocol</h2>
             <p className="text-xs text-muted-foreground">
-              DeFi · Ethereum · Fictional Demo Project
+              DeFi · Ethereum · {t("common.fictionalProject")}
             </p>
-            <p className="text-sm leading-8 mt-6 mb-7">
-              {i
-                ? "深入合约权限、钱包持仓、资金流向、Tokenomics、项目基本面与开发活动，交叉核验证据并明确未解决的问题。"
-                : "用通俗的语言理解项目，关注三个最重要的事项，清晰区分已核实与尚未确认的信息。"}
-            </p>
-            <Button asChild variant={i ? "default" : "outline"}>
-              {i ? (
+            <p className="text-sm leading-8 mt-6 mb-7">{t(`cases.${mode}Text`)}</p>
+            <Button asChild variant={index ? "default" : "outline"}>
+              {index ? (
                 <Link to="/app/report/$id/pro" params={{ id: "nova" }}>
-                  阅读专业报告 <ArrowRight />
+                  {t("cases.readPro")} <ArrowRight />
                 </Link>
               ) : (
                 <Link to="/app/report/$id" params={{ id: "nova" }}>
-                  阅读普通报告 <ArrowRight />
+                  {t("cases.readNormal")} <ArrowRight />
                 </Link>
               )}
             </Button>
@@ -468,16 +550,16 @@ export function ResearchPage() {
         ))}
       </div>
       <div className="mt-10">
-        <h2 className="text-xl mb-4">研究证据预览</h2>
+        <h2 className="text-xl mb-4">{t("cases.evidencePreview")}</h2>
         <EvidenceList />
       </div>
-      <p className="text-xs text-muted-foreground leading-7 mt-8">
-        Nova Protocol 为虚构项目。此处的报告不代表对任何真实项目的评价，不构成投资建议。
-      </p>
+      <p className="text-xs text-muted-foreground leading-7 mt-8">{t("cases.note")}</p>
     </div>
   );
 }
+
 export function BusinessPage() {
+  const { t, money } = useDemoI18n();
   const [amount, setAmount] = useState(100);
   const [percent, setPercent] = useState(20);
   const split = commissionSplit(amount, percent);
@@ -485,82 +567,70 @@ export function BusinessPage() {
     <div className="container-page section fade-in">
       <PageHeading
         eyebrow="THE BUSINESS OF BETTER RESEARCH"
-        title="连接研究需求，形成专业服务闭环。"
-        description="以 AI 研究为入口，以专家服务满足深度需求，通过服务质量与用户信任持续创造价值。"
+        title={t("business.title")}
+        description={t("business.description")}
       />
       <div className="mt-12 workflow">
-        {["用户提出研究需求", "AI 完成基础研究", "专家提供专业服务", "交付、评价与平台收入"].map(
-          (s, i) => (
-            <div className="workflow-item" key={s}>
-              <span className="eyebrow">0{i + 1}</span>
-              <h3>{s}</h3>
-              <p>
-                {
-                  [
-                    "普通研究与专业研究按需选择",
-                    "证据整理、报告生成与需求识别",
-                    "报告解读、独立复核、定制研究",
-                    "订单管理与质量控制形成服务闭环",
-                  ][i]
-                }
-              </p>
-            </div>
-          ),
-        )}
+        {[0, 1, 2, 3].map((index) => (
+          <div className="workflow-item" key={index}>
+            <span className="eyebrow">0{index + 1}</span>
+            <h3>{t(`business.workflow${index}.title`)}</h3>
+            <p>{t(`business.workflow${index}.text`)}</p>
+          </div>
+        ))}
       </div>
       <div className="section">
-        <h2 className="mb-7">四个可持续收入方向</h2>
+        <h2 className="mb-7">{t("business.revenueTitle")}</h2>
         <RevenueGrid />
       </div>
       <div className="grid grid-cols-2 gap-10 two-col border-y border-border py-10">
         <div>
           <div className="eyebrow">SERVICE ECONOMICS</div>
-          <h2 className="text-2xl mt-4">透明的专业服务分配。</h2>
-          <p className="section-description">调整订单金额与佣金比例，查看专家与平台的示例分配。</p>
-          <p className="text-xs text-muted-foreground leading-7 mt-7">
-            以上仅为产品演示参数，不代表平台最终收费政策。正式上线前需完成金融咨询、支付及消费者保护等法律合规审查。
-          </p>
+          <h2 className="text-2xl mt-4">{t("business.splitTitle")}</h2>
+          <p className="section-description">{t("business.splitDescription")}</p>
+          <p className="text-xs text-muted-foreground leading-7 mt-7">{t("business.legalNote")}</p>
         </div>
         <div className="panel">
           <div className="flex justify-between items-center">
-            <h3 className="font-semibold">佣金计算器</h3>
-            <DemoLabel>演示参数</DemoLabel>
+            <h3 className="font-semibold">{t("business.calculator")}</h3>
+            <DemoLabel>{t("business.demoParameters")}</DemoLabel>
           </div>
           <label className="text-xs block mt-6">
-            专家订单金额（元）
+            {t("business.amount")}
             <input
               className="block w-full mt-2"
               type="number"
               min="0"
               max="1000000"
-              aria-label="专家订单金额"
+              aria-label={t("business.amount")}
               value={amount}
-              onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
+              onChange={(event) => setAmount(Math.max(0, Number(event.target.value)))}
             />
           </label>
           <label className="text-xs block mt-5">
-            平台佣金比例 <span className="float-right text-primary font-semibold">{percent}%</span>
+            {t("business.percent")}
+            <span className="float-right text-primary font-semibold">{percent}%</span>
             <input
               className="block w-full mt-4"
               type="range"
               min="0"
               max="100"
-              aria-label="平台佣金比例"
+              aria-label={t("business.percent")}
               value={percent}
-              onChange={(e) => setPercent(Number(e.target.value))}
+              onChange={(event) => setPercent(Number(event.target.value))}
             />
           </label>
           <div className="grid grid-cols-2 gap-5 border-t border-border mt-6 pt-5">
             <div>
-              <p className="text-xs text-muted-foreground">专家获得</p>
+              <p className="text-xs text-muted-foreground">{t("business.expertShare")}</p>
               <p className="text-3xl mt-2 font-semibold text-success" data-testid="expert-share">
-                ¥{split.expert.toFixed(2)}
+                {money(split.expert)}
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">平台获得</p>
+              <p className="text-xs text-muted-foreground">{t("business.platformShare")}</p>
               <p className="text-3xl mt-2 font-semibold text-primary" data-testid="platform-share">
-                ¥{split.platform.toFixed(2)}
+                {money(split.platform)}
               </p>
             </div>
           </div>
@@ -568,58 +638,52 @@ export function BusinessPage() {
       </div>
       <Expansion />
       <div className="section">
-        <h2>长期优势来自持续积累。</h2>
+        <h2>{t("business.moatsTitle")}</h2>
         <div className="grid grid-cols-5 gap-4 max-md:grid-cols-2 mt-7">
-          {["AI 研究工作流", "统一证据体系", "专家服务网络", "AI 与人工协作", "跨行业能力扩展"].map(
-            (s, i) => (
-              <div className="value-item" key={s}>
-                <span className="text-primary text-xs">0{i + 1}</span>
-                <h3 className="text-sm mt-4">{s}</h3>
-              </div>
-            ),
-          )}
+          {[0, 1, 2, 3, 4].map((index) => (
+            <div className="value-item" key={index}>
+              <span className="text-primary text-xs">0{index + 1}</span>
+              <h3 className="text-sm mt-4">{t(`business.moat${index}`)}</h3>
+            </div>
+          ))}
         </div>
-        <p className="section-description mt-8">
-          数据质量、研究工作流、专家服务质量与用户信任，才是平台的长期能力，而非简单接入一个大模型。
-        </p>
+        <p className="section-description mt-8">{t("business.moatsNote")}</p>
       </div>
     </div>
   );
 }
+
 export function AboutPage() {
+  const { t } = useDemoI18n();
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   return (
     <div className="container-page section fade-in">
       <PageHeading
         eyebrow="ABOUT EVIDENCEX"
-        title="专业研究，不应只属于少数人。"
-        description="Professional Research, Within Everyone’s Reach."
+        title={t("about.title")}
+        description={t("common.sloganEn")}
       />
       <div className="grid grid-cols-2 gap-12 mt-12 two-col">
         <div>
-          <h2 className="text-xl mb-5">我们的使命</h2>
-          <p className="text-base leading-9 text-muted-foreground">
-            让专业研究能力不再只属于少数专家。我们希望每个人都能理解复杂信息背后的事实，找到合适的专业知识，形成有依据的判断。
-          </p>
+          <h2 className="text-xl mb-5">{t("about.missionTitle")}</h2>
+          <p className="text-base leading-9 text-muted-foreground">{t("about.missionText")}</p>
         </div>
         <div>
-          <h2 className="text-xl mb-5">我们的愿景</h2>
-          <p className="text-base leading-9 text-muted-foreground">
-            建立一个连接 AI
-            研究能力与人类专业知识的开放服务平台。以证据透明、研究边界与专业协作为核心，而不是给出缺乏依据的答案。
-          </p>
+          <h2 className="text-xl mb-5">{t("about.visionTitle")}</h2>
+          <p className="text-base leading-9 text-muted-foreground">{t("about.visionText")}</p>
         </div>
       </div>
       <div className="section">
         <div className="value-grid">
-          {values.map((v) => (
-            <div className="value-item" key={v.title}>
+          {valueContent.map((value) => (
+            <div className="value-item" key={value.key}>
               <div className="value-icon">
-                <v.icon size={22} />
+                <value.icon size={22} />
               </div>
-              <h3>{v.title}</h3>
-              <p>{v.text}</p>
+              <h3>{value.title}</h3>
+              <p className="font-medium text-foreground mb-2">{t(`values.${value.key}.tagline`)}</p>
+              <p>{t(`values.${value.key}.text`)}</p>
             </div>
           ))}
         </div>
@@ -627,43 +691,48 @@ export function AboutPage() {
       </div>
       <div className="border-t border-border py-8 flex justify-between items-center flex-wrap gap-6">
         <div>
-          <h2 className="text-xl">一起拓展专业研究的边界。</h2>
-          <p className="section-description">专家入驻、行业研究与企业合作。</p>
+          <h2 className="text-xl">{t("about.contactTitle")}</h2>
+          <p className="section-description">{t("about.contactDescription")}</p>
         </div>
         <Button onClick={() => setOpen(true)}>
-          联系合作 <ArrowRight />
+          {t("about.contactButton")} <ArrowRight />
         </Button>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>合作意向</DialogTitle>
-          <DialogDescription>仅为本地 Demo 表单，不会发送真实消息。</DialogDescription>
+          <DialogTitle>{t("about.formTitle")}</DialogTitle>
+          <DialogDescription>{t("about.formDescription")}</DialogDescription>
           {sent ? (
-            <div className="text-success py-5">已记录模拟合作意向，感谢你的关注。</div>
+            <div className="text-success py-5">{t("about.formSuccess")}</div>
           ) : (
             <form
               className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
+              onSubmit={(event) => {
+                event.preventDefault();
                 setSent(true);
               }}
             >
-              <input className="w-full" required aria-label="姓名" placeholder="姓名 / 企业名称" />
+              <input
+                className="w-full"
+                required
+                aria-label={t("about.name")}
+                placeholder={t("about.namePlaceholder")}
+              />
               <input
                 className="w-full"
                 required
                 type="email"
-                aria-label="联系邮箱"
-                placeholder="联系邮箱"
+                aria-label={t("about.email")}
+                placeholder={t("about.email")}
               />
               <textarea
                 className="w-full"
                 required
-                aria-label="合作内容"
-                placeholder="希望合作的领域"
+                aria-label={t("about.cooperation")}
+                placeholder={t("about.cooperationPlaceholder")}
               />
               <Button type="submit" className="w-full">
-                提交模拟意向
+                {t("about.submit")}
               </Button>
             </form>
           )}
@@ -672,27 +741,21 @@ export function AboutPage() {
     </div>
   );
 }
+
 export function LegalPage({ terms = false }: { terms?: boolean }) {
+  const { t } = useDemoI18n();
   return (
     <div className="container-page section">
       <PageHeading
-        title={terms ? "Demo 服务条款" : "Demo 隐私说明"}
-        description="EvidenceX 前端产品演示 · 非正式上线法律文件"
+        title={t(terms ? "legal.termsTitle" : "legal.privacyTitle")}
+        description={t("legal.description")}
       />
       <div className="max-w-3xl text-sm text-muted-foreground leading-8 mt-8 space-y-5">
-        <p>
-          本产品仅用于展示 AI
-          研究与专家服务协作流程，不提供真实支付、身份认证、实时链上查询或投资建议。
-        </p>
-        <p>
-          演示研究、订单、评价及资料保存在当前浏览器本地，不会发送给真实专家。请勿在演示表单中输入敏感信息。
-        </p>
-        <p>
-          所有虚构专家资料、服务资质、研究结论与金额均为 Demo
-          示例。正式上线前应完成适用地区的隐私、专业服务与消费者保护合规审查。
-        </p>
+        <p>{t("legal.paragraph0")}</p>
+        <p>{t("legal.paragraph1")}</p>
+        <p>{t("legal.paragraph2")}</p>
         <Button asChild>
-          <Link to="/app">返回研究工作台</Link>
+          <Link to="/app">{t("legal.back")}</Link>
         </Button>
       </div>
     </div>

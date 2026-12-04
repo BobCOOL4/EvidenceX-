@@ -1,0 +1,8 @@
+{
+  "system.notFoundTitle": "Page not found",
+  "system.notFoundDescription": "The page you requested does not exist or has moved.",
+  "system.goHome": "Go home",
+  "system.errorTitle": "This page could not load",
+  "system.errorDescription": "The demo page encountered an error. Try again or return home.",
+  "system.tryAgain": "Try again"
+}

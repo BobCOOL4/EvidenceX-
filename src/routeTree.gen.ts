@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as ExpertsRouteImport } from './routes/experts'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as ResearchRouteImport } from './routes/research'
@@ -55,6 +56,11 @@ const BusinessRoute = BusinessRouteImport.update({
 const ExpertsRoute = ExpertsRouteImport.update({
   id: '/experts',
   path: '/experts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/business': typeof BusinessRoute
   '/experts': typeof ExpertsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/research': typeof ResearchRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/business': typeof BusinessRoute
   '/experts': typeof ExpertsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/research': typeof ResearchRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/business': typeof BusinessRoute
   '/experts': typeof ExpertsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/research': typeof ResearchRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business'
     | '/experts'
+    | '/how-it-works'
     | '/privacy'
     | '/product'
     | '/research'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business'
     | '/experts'
+    | '/how-it-works'
     | '/privacy'
     | '/product'
     | '/research'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business'
     | '/experts'
+    | '/how-it-works'
     | '/privacy'
     | '/product'
     | '/research'
@@ -356,6 +368,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   BusinessRoute: typeof BusinessRoute
   ExpertsRoute: typeof ExpertsRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductRoute: typeof ProductRoute
   ResearchRoute: typeof ResearchRoute
@@ -409,6 +422,13 @@ declare module '@tanstack/react-router' {
       path: '/experts'
       fullPath: '/experts'
       preLoaderRoute: typeof ExpertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -580,6 +600,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   BusinessRoute: BusinessRoute,
   ExpertsRoute: ExpertsRoute,
+  HowItWorksRoute: HowItWorksRoute,
   PrivacyRoute: PrivacyRoute,
   ProductRoute: ProductRoute,
   ResearchRoute: ResearchRoute,

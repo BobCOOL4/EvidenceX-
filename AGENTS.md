@@ -36,5 +36,6 @@ use the editor.
 - Keep all demo business entities in `src/lib/demo/model.ts` and use the root DemoProvider across roles; shared data prevents cross-role order divergence.
 - Persist only explicitly fictional frontend Demo state after hydration in browser storage; this demo has no authentication, real payment or on-chain backend.
 - Keep the shared public and role-specific navigation in the root Shell with real leaf routes; leaf routes own their metadata and page modules share domain components.
+- Use the single i18next instance in `src/lib/i18n.ts` with flat semantic keys and complete five-locale bundles; keep canonical Demo values stable and localize them at render time so switching languages never mutates business state.
 - Keep expert supplements separate from immutable AI evidence and validate order transitions with the model helpers; original research must remain traceable.
 - Use semantic design tokens in `src/styles.css` and CDN asset pointers for expert portraits; consistent theming and lightweight media keep every role coherent.

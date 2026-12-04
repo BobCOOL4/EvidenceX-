@@ -1,4 +1,8 @@
-export function pageHead(title: string, description: string) {
+import i18n from "@/lib/i18n";
+
+export function pageHead(page: string) {
+  const title = i18n.t(`seo.${page}.title`);
+  const description = i18n.t(`seo.${page}.description`);
   return {
     meta: [
       { title: `${title} | EvidenceX` },

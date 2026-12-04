@@ -1,0 +1,8 @@
+{
+  "system.notFoundTitle": "找不到頁面",
+  "system.notFoundDescription": "你造訪的頁面不存在或已移動。",
+  "system.goHome": "返回首頁",
+  "system.errorTitle": "頁面暫時無法載入",
+  "system.errorDescription": "演示頁面發生錯誤。你可以重試或返回首頁。",
+  "system.tryAgain": "重試"
+}

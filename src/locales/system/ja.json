@@ -1,0 +1,8 @@
+{
+  "system.notFoundTitle": "ページが見つかりません",
+  "system.notFoundDescription": "アクセスしたページは存在しないか、移動しました。",
+  "system.goHome": "ホームに戻る",
+  "system.errorTitle": "ページを読み込めませんでした",
+  "system.errorDescription": "デモページでエラーが発生しました。再試行するかホームに戻ってください。",
+  "system.tryAgain": "再試行"
+}

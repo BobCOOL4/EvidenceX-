@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { useDemoI18n } from "@/lib/demo/localize";
+import { services, createInitialState } from "@/lib/demo/model";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -23,22 +26,21 @@ import {
   type ReviewStatus,
 } from "@/lib/demo/model";
 import { Avatar, DemoLabel, PageHeading, Metric, Status, EvidenceList, LineChart } from "./common";
-const orderFilters = [
-  "全部状态",
-  "pending",
-  "accepted",
-  "active",
-  "review",
-  "completed",
-  "cancelled",
+// Canonical persisted opinion values; labels are localized through demoText.
+const opinionValues = [
+  "\u8865\u5145\u8bf4\u660e",
+  "\u540c\u610f AI \u7ed3\u8bba",
+  "\u4e0d\u540c\u610f\u89c1",
+  "\u9700\u8981\u8fdb\u4e00\u6b65\u6838\u9a8c",
 ];
+const orderFilters = ["all", "pending", "accepted", "active", "review", "completed", "cancelled"];
 const filterLabels: Record<string, string> = {
-  pending: "待接单",
-  accepted: "已接单",
-  active: "服务进行中",
-  review: "待用户确认",
-  completed: "已完成",
-  cancelled: "已取消",
+  pending: "orders.status.pending",
+  accepted: "orders.status.accepted",
+  active: "orders.status.active",
+  review: "orders.status.review",
+  completed: "orders.status.completed",
+  cancelled: "orders.status.cancelled",
 };
 export function Orders({
   role = "user",
@@ -47,13 +49,28 @@ export function Orders({
   role?: "user" | "expert" | "admin";
   embedded?: boolean;
 }) {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state, update } = useDemo();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("全部状态");
+  const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<string | null>(null);
   const [delivery, setDelivery] = useState("");
+  const [deliveryEdited, setDeliveryEdited] = useState(false);
+  const [evidenceEdited, setEvidenceEdited] = useState(false);
   const [newEvidence, setNewEvidence] = useState("");
-  const [opinion, setOpinion] = useState("补充说明");
+  const [opinion, setOpinion] = useState(opinionValues[0]!);
   const [rating, setRating] = useState(5);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
@@ -62,11 +79,19 @@ export function Orders({
   const rows = state.orders.filter(
     (o) =>
       (role !== "expert" || o.expertId === "e1") &&
-      (filter === "全部状态" || o.status === filter) &&
-      (o.id + o.subject + (state.experts.find((e) => e.id === o.expertId)?.name ?? ""))
+      (filter === "all" || o.status === filter) &&
+      (o.id + subject(o.subject) + (state.experts.find((e) => e.id === o.expertId)?.name ?? ""))
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  function displayRequirement(value: string) {
+    // Legacy appointment metadata is kept canonical in storage, formatted only for display.
+    const booking = value.match(
+      /^(.*) · \u9884\u7ea6\u65f6\u95f4 (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/s,
+    );
+    if (booking) return booking[1] + t("experts.bookingSuffix", { slot: formatDate(booking[2]!) });
+    return demoText(value);
+  }
   function change(action: "accept" | "reject" | "start" | "deliver" | "confirm") {
     if (!current) return;
     update((s) => ({
@@ -77,7 +102,7 @@ export function Orders({
   function submitDelivery() {
     if (!current) return;
     if (!delivery.trim() || !newEvidence.trim()) {
-      setError("请填写专业补充意见与独立证据说明。");
+      setError("orders.deliveryError");
       return;
     }
     update((s) => ({
@@ -96,7 +121,7 @@ export function Orders({
   function review() {
     if (!current) return;
     if (!feedback.trim()) {
-      setError("请填写评价内容。");
+      setError("orders.reviewError");
       return;
     }
     update((s) => ({
@@ -111,50 +136,56 @@ export function Orders({
         <PageHeading
           eyebrow={
             role === "expert"
-              ? "EXPERT ORDERS"
+              ? t("orders.expertEyebrow")
               : role === "admin"
-                ? "PLATFORM OPERATIONS"
-                : "YOUR EXPERT SERVICES"
+                ? t("orders.adminEyebrow")
+                : t("orders.userEyebrow")
           }
-          title={role === "user" ? "我的服务订单" : "订单管理"}
-          description="AI 研究、专业解读与独立交付，完整记录在同一条服务链路中。"
-          action={<DemoLabel>共享 Demo 订单 · 无真实支付</DemoLabel>}
+          title={role === "user" ? t("orders.myOrders") : t("orders.manage")}
+          description={t("orders.description")}
+          action={<DemoLabel>{t("orders.demo")}</DemoLabel>}
         />
       )}
       <div className="filters">
         <div className="search-field">
           <Search />
           <input
-            aria-label="搜索订单"
+            aria-label={t("orders.searchLabel")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜索订单编号、项目或专家"
+            placeholder={t("orders.searchPlaceholder")}
           />
         </div>
-        <select aria-label="订单状态" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <select
+          aria-label={t("orders.status")}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
           {orderFilters.map((f) => (
             <option value={f} key={f}>
-              {filterLabels[f] ?? f}
+              {t(filterLabels[f] ?? "orders.filter.all")}
             </option>
           ))}
         </select>
-        <span className="text-xs text-muted-foreground ml-auto">共 {rows.length} 条记录</span>
+        <span className="text-xs text-muted-foreground ml-auto">
+          {t("orders.recordCount", { count: rows.length, formattedCount: number(rows.length) })}
+        </span>
       </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
             <tr>
               {[
-                "订单 / 研究对象",
-                "服务专家",
-                "服务类型",
-                "金额",
-                ...(role === "admin" ? ["平台佣金"] : []),
-                "状态",
-                "创建时间",
-                "操作",
-              ].map((t) => (
-                <th key={t}>{t}</th>
+                t("orders.subjectColumn"),
+                t("orders.expertColumn"),
+                t("orders.serviceType"),
+                t("orders.amount"),
+                ...(role === "admin" ? [t("orders.commission")] : []),
+                t("orders.status"),
+                t("orders.created"),
+                t("orders.actions"),
+              ].map((label) => (
+                <th key={label}>{label}</th>
               ))}
             </tr>
           </thead>
@@ -164,22 +195,26 @@ export function Orders({
               return (
                 <tr key={o.id}>
                   <td>
-                    <p className="font-medium">{o.subject}</p>
+                    <p className="font-medium">{subject(o.subject)}</p>
                     <p className="text-[10px] text-muted-foreground font-mono mt-1">{o.id}</p>
                   </td>
                   <td>
                     <span className="flex items-center gap-2">
                       {e && <Avatar expert={e} small />}
-                      {e?.name ?? "示例专家"}
+                      {e?.name ?? t("experts.sampleName")}
                     </span>
                   </td>
-                  <td>{o.service}</td>
-                  <td>¥{o.amount}</td>
-                  {role === "admin" && <td>¥{commissionSplit(o.amount, o.commission).platform}</td>}
+                  <td>{localizeService(o.service)}</td>
+                  <td>{money(o.amount)}</td>
+                  {role === "admin" && (
+                    <td>{money(commissionSplit(o.amount, o.commission).platform)}</td>
+                  )}
                   <td>
                     <Status value={o.status} />
                   </td>
-                  <td className="text-muted-foreground font-mono text-[10px]">{o.created}</td>
+                  <td className="text-muted-foreground font-mono text-[10px]">
+                    {formatDate(o.created)}
+                  </td>
                   <td>
                     <Button
                       variant="ghost"
@@ -187,14 +222,16 @@ export function Orders({
                       onClick={() => {
                         setSelected(o.id);
                         setDelivery(o.delivery);
+                        setDeliveryEdited(false);
                         setNewEvidence(o.evidence);
-                        setOpinion(o.opinion || "补充说明");
+                        setEvidenceEdited(false);
+                        setOpinion(o.opinion || opinionValues[0]!);
                         setRating(o.rating || 5);
                         setFeedback(o.feedback);
                         setError("");
                       }}
                     >
-                      查看详情 <ArrowRight />
+                      {t("orders.viewDetails")} <ArrowRight />
                     </Button>
                   </td>
                 </tr>
@@ -204,11 +241,11 @@ export function Orders({
         </table>
         {!rows.length && (
           <div className="empty-state">
-            没有符合条件的服务订单。
+            {t("orders.empty")}
             {role === "user" && (
               <div className="mt-4">
                 <Button asChild variant="outline">
-                  <Link to="/app/experts">去寻找专业顾问</Link>
+                  <Link to="/app/experts">{t("orders.findExpert")}</Link>
                 </Button>
               </div>
             )}
@@ -228,8 +265,8 @@ export function Orders({
               : "max-w-2xl max-h-[90vh] overflow-y-auto"
           }
         >
-          <DialogTitle>服务订单 · {current?.id}</DialogTitle>
-          <DialogDescription>共享 Demo 服务记录 · 所有操作仅用于本地演示</DialogDescription>
+          <DialogTitle>{t("orders.dialogTitle", { id: current?.id })}</DialogTitle>
+          <DialogDescription>{t("orders.dialogDescription")}</DialogDescription>
           {current && (
             <>
               <div className="flex items-center justify-between gap-3">
@@ -237,78 +274,83 @@ export function Orders({
                   {expert && <Avatar expert={expert} small />}
                   <div>
                     <p className="text-sm font-semibold">
-                      {expert?.name} · {current.service}
+                      {expert?.name} · {localizeService(current.service)}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {current.subject} · ¥{current.amount}
+                      {subject(current.subject)} · {money(current.amount)}
                     </p>
                   </div>
                 </div>
                 <Status value={current.status} />
               </div>
               <div className="bg-muted p-4 rounded-md">
-                <h3 className="text-xs font-semibold mb-2">用户研究需求</h3>
-                <p className="text-xs leading-7 text-muted-foreground">{current.requirement}</p>
+                <h3 className="text-xs font-semibold mb-2">{t("orders.userRequirements")}</h3>
+                <p className="text-xs leading-7 text-muted-foreground">
+                  {displayRequirement(current.requirement)}
+                </p>
               </div>
               <div className={role === "expert" ? "grid grid-cols-2 gap-5 two-col" : ""}>
                 <div>
-                  <h3 className="text-xs font-semibold mb-3">AI 原始研究（只读）</h3>
-                  <p className="text-xs text-muted-foreground leading-7">
-                    Nova Protocol
-                    提供示例去中心化金融服务。公开源码已核验，但管理员控制、地址关联与运营信息需进一步核实。
-                  </p>
+                  <h3 className="text-xs font-semibold mb-3">{t("orders.originalResearch")}</h3>
+                  <p className="text-xs text-muted-foreground leading-7">{t("orders.aiSummary")}</p>
                   <div className="text-[11px] mt-2">
                     <EvidenceList limit={2} />
                   </div>
                   <Button asChild variant="link" className="px-0">
                     <Link to="/app/report/$id" params={{ id: "nova" }}>
-                      查看 AI 原始报告 <ArrowRight />
+                      {t("orders.viewOriginal")} <ArrowRight />
                     </Link>
                   </Button>
                 </div>
                 {role === "expert" &&
                   (current.status === "accepted" || current.status === "active") && (
                     <div className="space-y-4">
-                      <h3 className="text-xs font-semibold">专家独立补充与交付</h3>
+                      <h3 className="text-xs font-semibold">{t("orders.independentDelivery")}</h3>
                       <label className="text-xs block">
-                        结论标记
+                        {t("orders.conclusionTag")}
                         <select
                           className="w-full mt-2"
                           value={opinion}
                           onChange={(e) => setOpinion(e.target.value)}
                         >
-                          <option>补充说明</option>
-                          <option>同意 AI 结论</option>
-                          <option>不同意见</option>
-                          <option>需要进一步核验</option>
+                          <option value={opinionValues[0]!}>{demoText(opinionValues[0]!)}</option>
+                          <option value={opinionValues[1]!}>{demoText(opinionValues[1]!)}</option>
+                          <option value={opinionValues[2]!}>{demoText(opinionValues[2]!)}</option>
+                          <option value={opinionValues[3]!}>{demoText(opinionValues[3]!)}</option>
                         </select>
                       </label>
                       <label className="text-xs block">
-                        专业补充意见
+                        {t("orders.professionalComments")}
                         <textarea
                           className="w-full mt-2 min-h-28"
-                          aria-label="专业补充意见"
-                          value={delivery}
-                          onChange={(e) => setDelivery(e.target.value)}
-                          placeholder="补充专业判断，说明 AI 研究的局限…"
+                          aria-label={t("orders.professionalComments")}
+                          value={deliveryEdited ? delivery : demoText(delivery)}
+                          onChange={(e) => {
+                            setDeliveryEdited(true);
+                            setDelivery(e.target.value);
+                          }}
+                          placeholder={t("orders.commentsPlaceholder")}
                         />
                       </label>
                       <label className="text-xs block">
-                        独立证据说明
+                        {t("orders.independentEvidence")}
                         <textarea
                           className="w-full mt-2 min-h-20"
-                          aria-label="独立证据说明"
-                          value={newEvidence}
-                          onChange={(e) => setNewEvidence(e.target.value)}
-                          placeholder="添加证据来源、时间与核验状态…"
+                          aria-label={t("orders.independentEvidence")}
+                          value={evidenceEdited ? newEvidence : demoText(newEvidence)}
+                          onChange={(e) => {
+                            setEvidenceEdited(true);
+                            setNewEvidence(e.target.value);
+                          }}
+                          placeholder={t("orders.evidencePlaceholder")}
                         />
                       </label>
                       <p className="text-[10px] text-muted-foreground">
-                        补充意见与证据独立保存，不覆盖 AI 原始材料。
+                        {t("orders.preservationNote")}
                       </p>
                       <Button className="w-full" onClick={submitDelivery}>
                         <FileCheck2 />
-                        提交最终服务结果
+                        {t("orders.submitDelivery")}
                       </Button>
                     </div>
                   )}
@@ -316,11 +358,13 @@ export function Orders({
               {current.delivery && (
                 <div className="border border-border p-4 rounded-md">
                   <h3 className="text-xs font-semibold mb-3 text-primary">
-                    专家交付版本 · {current.opinion}
+                    {t("orders.deliveryTitle", { opinion: demoText(current.opinion) })}
                   </h3>
-                  <p className="text-xs leading-7 whitespace-pre-wrap">{current.delivery}</p>
+                  <p className="text-xs leading-7 whitespace-pre-wrap">
+                    {demoText(current.delivery)}
+                  </p>
                   <p className="text-xs text-muted-foreground mt-3 leading-7 whitespace-pre-wrap">
-                    {current.evidence}
+                    {demoText(current.evidence)}
                   </p>
                 </div>
               )}
@@ -329,40 +373,40 @@ export function Orders({
                   <>
                     <Button onClick={() => change("accept")}>
                       <Check />
-                      接受订单
+                      {t("orders.accept")}
                     </Button>
                     <Button variant="outline" onClick={() => change("reject")}>
-                      拒绝订单
+                      {t("orders.reject")}
                     </Button>
                   </>
                 )}
                 {role === "expert" && current.status === "accepted" && (
                   <Button variant="outline" onClick={() => change("start")}>
-                    开始服务
+                    {t("orders.start")}
                   </Button>
                 )}
                 {role === "user" && current.status === "pending" && (
                   <Button variant="outline" onClick={() => change("reject")}>
-                    取消订单
+                    {t("orders.cancel")}
                   </Button>
                 )}
                 {role === "user" && current.status === "review" && (
                   <Button onClick={() => change("confirm")}>
                     <Check />
-                    确认服务完成
+                    {t("orders.confirmComplete")}
                   </Button>
                 )}
               </div>
               {role === "user" && current.status === "completed" && !current.rating && (
                 <div className="space-y-3 border-t border-border pt-4">
-                  <h3 className="text-xs font-semibold">评价专业服务</h3>
+                  <h3 className="text-xs font-semibold">{t("orders.rate")}</h3>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Button
                         key={n}
                         variant="ghost"
                         size="icon"
-                        aria-label={`${n}星`}
+                        aria-label={t("orders.stars", { count: n, formattedCount: number(n) })}
                         onClick={() => setRating(n)}
                       >
                         <Star
@@ -374,29 +418,29 @@ export function Orders({
                     ))}
                   </div>
                   <textarea
-                    aria-label="服务评价"
+                    aria-label={t("orders.reviewLabel")}
                     className="w-full"
-                    placeholder="分享此次服务的体验…"
+                    placeholder={t("orders.reviewPlaceholder")}
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
                   />
-                  <Button onClick={review}>提交评价</Button>
+                  <Button onClick={review}>{t("orders.submitReview")}</Button>
                 </div>
               )}
               {current.rating > 0 && (
                 <div className="text-xs border-t border-border pt-4">
-                  <p className="text-warning">{"★".repeat(current.rating)} · 已评价</p>
-                  <p className="mt-2 text-muted-foreground">{current.feedback}</p>
+                  <p className="text-warning">
+                    {"★".repeat(current.rating)} {t("orders.reviewed")}
+                  </p>
+                  <p className="mt-2 text-muted-foreground">{demoText(current.feedback)}</p>
                 </div>
               )}
               {error && (
                 <p role="alert" className="text-xs text-destructive">
-                  {error}
+                  {t(error)}
                 </p>
               )}
-              <p className="text-[10px] text-muted-foreground">
-                沟通记录：已创建 Demo 订单 → 状态与独立交付随操作同步。专家服务不保证投资结果。
-              </p>
+              <p className="text-[10px] text-muted-foreground">{t("orders.activityNote")}</p>
             </>
           )}
         </DialogContent>
@@ -405,6 +449,20 @@ export function Orders({
   );
 }
 export function ExpertDashboard() {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
+  const [scheduleEdited, setScheduleEdited] = useState(false);
   const { state, update } = useDemo();
   const expert = state.experts.find((e) => e.id === "e1");
   const orders = state.orders.filter((o) => o.expertId === "e1");
@@ -412,30 +470,39 @@ export function ExpertDashboard() {
   return (
     <div className="fade-in">
       <PageHeading
-        eyebrow="YOUR EXPERT WORKSPACE"
-        title={`欢迎回来，${state.profileName}。`}
-        description="让你的专业经验，成为他人研究中重要的一环。"
-        action={<DemoLabel>专家身份为模拟角色</DemoLabel>}
+        eyebrow={t("expertDash.eyebrow")}
+        title={t("expertDash.welcome", { name: state.profileName })}
+        description={t("expertDash.description")}
+        action={<DemoLabel>{t("expertDash.demoRole")}</DemoLabel>}
       />
       <div className="metric-grid">
         <Metric
-          label="今日订单"
-          value={orders.filter((o) => o.created.startsWith("2026-12-04")).length}
+          label={t("expertDash.todayOrders")}
+          value={number(orders.filter((o) => o.created.startsWith("2026-12-04")).length)}
         />
-        <Metric label="待处理订单" value={orders.filter((o) => o.status === "pending").length} />
-        <Metric label="已完成服务" value={orders.filter((o) => o.status === "completed").length} />
-        <Metric label="累计收益" value={`¥${expertEarnings(state.orders, "e1").toFixed(2)}`} />
+        <Metric
+          label={t("expertDash.pendingOrders")}
+          value={number(orders.filter((o) => o.status === "pending").length)}
+        />
+        <Metric
+          label={t("expertDash.completedServices")}
+          value={number(orders.filter((o) => o.status === "completed").length)}
+        />
+        <Metric
+          label={t("expertDash.totalEarnings")}
+          value={money(expertEarnings(state.orders, "e1"))}
+        />
       </div>
       <div className="grid grid-cols-[1.4fr_1fr] gap-6 two-col">
         <div className="panel">
           <div className="flex justify-between items-center">
-            <h2 className="panel-title mb-0">接单状态</h2>
+            <h2 className="panel-title mb-0">{t("expertDash.acceptanceStatus")}</h2>
             <div className="flex gap-3 items-center text-xs">
               <span className={expert?.online ? "text-success" : "text-muted-foreground"}>
-                {expert?.online ? "在线接单" : "已暂停接单"}
+                {expert?.online ? t("experts.accepting") : t("expertDash.paused")}
               </span>
               <Switch
-                aria-label="在线接单"
+                aria-label={t("experts.accepting")}
                 checked={expert?.online ?? false}
                 onCheckedChange={(v) =>
                   update((s) => ({
@@ -448,9 +515,9 @@ export function ExpertDashboard() {
           </div>
           <div className="grid grid-cols-2 gap-5 mt-7 two-col">
             <label className="text-xs">
-              每日接单上限
+              {t("expertDash.dailyLimit")}
               <input
-                aria-label="每日接单上限"
+                aria-label={t("expertDash.dailyLimit")}
                 type="number"
                 min="1"
                 max="50"
@@ -465,40 +532,50 @@ export function ExpertDashboard() {
               />
             </label>
             <label className="text-xs">
-              可预约时段
+              {t("expertDash.availableSlots")}
               <input
-                aria-label="可预约时段"
+                aria-label={t("expertDash.availableSlots")}
                 className="w-full mt-2"
-                value={state.schedule}
-                onChange={(e) => update((s) => ({ ...s, schedule: e.target.value }))}
+                value={
+                  scheduleEdited
+                    ? state.schedule
+                    : state.schedule === createInitialState().schedule
+                      ? t("services.defaultSchedule")
+                      : state.schedule
+                }
+                onChange={(e) => {
+                  setScheduleEdited(true);
+                  update((s) => ({ ...s, schedule: e.target.value }));
+                }}
               />
             </label>
           </div>
           <Button variant="outline" size="sm" className="mt-5" onClick={() => setSaved(true)}>
             <Check />
-            {saved ? "设置已保存" : "保存接单设置"}
+            {saved ? t("expertDash.settingsSaved") : t("expertDash.saveSettings")}
           </Button>
         </div>
         <div className="panel">
-          <h2 className="panel-title">专业服务表现</h2>
+          <h2 className="panel-title">{t("expertDash.performance")}</h2>
           <div className="flex items-center gap-3">
-            <span className="text-4xl font-semibold">{expert?.rating ?? 4.9}</span>
+            <span className="text-4xl font-semibold">{number(expert?.rating ?? 4.9)}</span>
             <span className="text-warning">★★★★★</span>
           </div>
           <p className="text-xs text-muted-foreground mt-4 leading-7">
-            Demo 综合评分 · 示例完成率 98%
+            {t("expertDash.sampleRating", { rate: number(98) })}
             <br />
-            平均响应：{expert?.response}
+            {t("experts.averageResponse")}
+            {expert ? expertResponse(expert) : ""}
             <br />
-            交付标准：保留原始报告、独立补充证据。
+            {t("expertDash.deliveryStandards")}
           </p>
         </div>
       </div>
       <div className="flex justify-between items-center mt-9 mb-4">
-        <h2 className="text-lg">最新服务订单</h2>
+        <h2 className="text-lg">{t("expertDash.latestOrders")}</h2>
         <Button asChild variant="link">
           <Link to="/expert/orders">
-            全部订单 <ArrowRight />
+            {t("expertDash.allOrders")} <ArrowRight />
           </Link>
         </Button>
       </div>
@@ -507,22 +584,36 @@ export function ExpertDashboard() {
   );
 }
 export function ServicesPage() {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
+  const [scheduleEdited, setScheduleEdited] = useState(false);
   const { state, update } = useDemo();
   const expert = state.experts.find((e) => e.id === "e1");
   const [saved, setSaved] = useState(false);
   return (
     <div>
       <PageHeading
-        eyebrow="YOUR PROFESSIONAL SERVICES"
-        title="我的服务"
-        description="按专业领域设置服务内容、价格与可预约时间。"
+        eyebrow={t("services.eyebrow")}
+        title={t("services.myServices")}
+        description={t("services.description")}
         action={<DemoLabel />}
       />
       <div className="panel mt-8">
         <div className="flex items-center justify-between">
-          <h2 className="panel-title mb-0">服务设置</h2>
+          <h2 className="panel-title mb-0">{t("services.settings")}</h2>
           <Switch
-            aria-label="接受新订单"
+            aria-label={t("services.acceptNew")}
             checked={expert?.online ?? false}
             onCheckedChange={(v) =>
               update((s) => ({
@@ -534,10 +625,10 @@ export function ServicesPage() {
         </div>
         <div className="grid grid-cols-2 gap-7 mt-6 two-col">
           <label className="text-xs">
-            服务起始价格（Demo 元）
+            {t("services.startingPrice")}
             <input
               className="w-full mt-2"
-              aria-label="服务价格"
+              aria-label={t("services.priceLabel")}
               type="number"
               min="1"
               value={expert?.price ?? 180}
@@ -552,66 +643,87 @@ export function ServicesPage() {
             />
           </label>
           <label className="text-xs">
-            预约时段
+            {t("services.slots")}
             <input
               className="w-full mt-2"
-              value={state.schedule}
-              onChange={(ev) => update((s) => ({ ...s, schedule: ev.target.value }))}
+              value={
+                scheduleEdited
+                  ? state.schedule
+                  : state.schedule === createInitialState().schedule
+                    ? t("services.defaultSchedule")
+                    : state.schedule
+              }
+              onChange={(ev) => {
+                setScheduleEdited(true);
+                update((s) => ({ ...s, schedule: ev.target.value }));
+              }}
             />
           </label>
         </div>
-        <h3 className="text-sm mt-8 mb-4">可提供的服务类型</h3>
+        <h3 className="text-sm mt-8 mb-4">{t("services.availableTypes")}</h3>
         <div className="grid grid-cols-2 max-md:grid-cols-1 gap-4">
-          {[
-            "即时在线解读",
-            "预约解读",
-            "单项指标解释",
-            "合约风险复核",
-            "项目报告复核",
-            "定制研究服务",
-          ].map((v) => (
-            <label
-              className="flex gap-3 items-center border border-border rounded-md p-4 text-xs"
-              key={v}
-            >
-              <input
-                type="checkbox"
-                checked={expert?.services.includes(v) ?? false}
-                onChange={(ev) =>
-                  update((s) => ({
-                    ...s,
-                    experts: s.experts.map((e) =>
-                      e.id === "e1"
-                        ? {
-                            ...e,
-                            services: ev.target.checked
-                              ? [...e.services, v]
-                              : e.services.filter((t) => t !== v),
-                          }
-                        : e,
-                    ),
-                  }))
-                }
-              />
-              {v}
-            </label>
-          ))}
+          {[services[0]!, services[1]!, services[2]!, services[3]!, services[4]!, services[5]!].map(
+            (v) => (
+              <label
+                className="flex gap-3 items-center border border-border rounded-md p-4 text-xs"
+                key={v}
+              >
+                <input
+                  type="checkbox"
+                  checked={expert?.services.includes(v) ?? false}
+                  onChange={(ev) =>
+                    update((s) => ({
+                      ...s,
+                      experts: s.experts.map((e) =>
+                        e.id === "e1"
+                          ? {
+                              ...e,
+                              services: ev.target.checked
+                                ? [...e.services, v]
+                                : e.services.filter((t) => t !== v),
+                            }
+                          : e,
+                      ),
+                    }))
+                  }
+                />
+                {localizeService(v)}
+              </label>
+            ),
+          )}
         </div>
         <Button className="mt-7" onClick={() => setSaved(true)}>
           <Check />
-          {saved ? "服务设置已保存" : "保存服务设置"}
+          {saved ? t("services.saved") : t("services.save")}
         </Button>
-        <p className="text-[10px] text-muted-foreground mt-4">
-          价格与服务内容同步到用户专家市场；所有金额均为演示参数。
-        </p>
+        <p className="text-[10px] text-muted-foreground mt-4">{t("services.syncNote")}</p>
       </div>
     </div>
   );
 }
+const profileDefaults = {
+  name: "Demo \u4f53\u9a8c\u7528\u6237",
+  bio: "\u5173\u6ce8\u8bc1\u636e\u9a71\u52a8\u7684 Web3 \u9879\u76ee\u7814\u7a76\u3002",
+};
 export function ProfilePage({ expert = false }: { expert?: boolean }) {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state, update } = useDemo();
-  const [name, setName] = useState(expert ? state.profileName : "Demo 体验用户");
-  const [bio, setBio] = useState(expert ? state.profileBio : "关注证据驱动的 Web3 项目研究。");
+  const [nameEdited, setNameEdited] = useState(false);
+  const [bioEdited, setBioEdited] = useState(false);
+  const [name, setName] = useState(expert ? state.profileName : profileDefaults.name);
+  const [bio, setBio] = useState(expert ? state.profileBio : profileDefaults.bio);
   const [saved, setSaved] = useState(false);
   const [email, setEmail] = useState(expert ? "expert@example.invalid" : "demo@example.invalid");
   useEffect(() => {
@@ -635,18 +747,22 @@ export function ProfilePage({ expert = false }: { expert?: boolean }) {
           typeof value.email === "string"
         ) {
           setName(value.name);
+          setNameEdited(value.name !== profileDefaults.name);
           setBio(value.bio);
+          setBioEdited(value.bio !== profileDefaults.bio);
           setEmail(value.email);
         }
       }
-    } catch {}
+    } catch {
+      /* Keep editable defaults when optional Demo profile storage is unavailable. */
+    }
   }, [expert, state.profileName, state.profileBio]);
   return (
     <div>
       <PageHeading
-        eyebrow={expert ? "YOUR EXPERT IDENTITY" : "YOUR ACCOUNT"}
-        title={expert ? "专家资料" : "个人中心"}
-        description="演示身份与本地资料，不涉及真实注册或身份认证。"
+        eyebrow={expert ? t("profile.expertEyebrow") : t("profile.userEyebrow")}
+        title={expert ? t("profile.expertTitle") : t("profile.userTitle")}
+        description={t("profile.description")}
         action={<DemoLabel />}
       />
       <div className="grid grid-cols-[1.5fr_1fr] gap-6 mt-8 two-col">
@@ -667,31 +783,51 @@ export function ProfilePage({ expert = false }: { expert?: boolean }) {
                   "evidencex-user-profile",
                   JSON.stringify({ name, bio, email }),
                 );
-              } catch {}
+              } catch {
+                /* Saving remains available in memory when browser storage is blocked. */
+              }
             }
             setSaved(true);
           }}
         >
-          <h2 className="panel-title">{expert ? "公开专业资料" : "账户资料"}</h2>
+          <h2 className="panel-title">
+            {expert ? t("profile.publicDetails") : t("profile.accountDetails")}
+          </h2>
           <label className="text-xs block">
-            {expert ? "公开姓名" : "显示名称"}
+            {expert ? t("profile.publicName") : t("profile.displayName")}
             <input
               className="w-full mt-2"
               required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={
+                nameEdited ? name : name === profileDefaults.name ? t("profile.demoName") : name
+              }
+              onChange={(e) => {
+                setNameEdited(true);
+                setName(e.target.value);
+              }}
             />
           </label>
           <label className="text-xs block">
-            {expert ? "专业介绍" : "个人介绍"}
+            {expert ? t("experts.bio") : t("profile.bio")}
             <textarea
               className="w-full min-h-32 mt-2"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
+              value={
+                bioEdited
+                  ? bio
+                  : bio === profileDefaults.bio
+                    ? t("profile.demoBio")
+                    : expert
+                      ? expertBio({ ...state.experts[0]!, bio })
+                      : bio
+              }
+              onChange={(e) => {
+                setBioEdited(true);
+                setBio(e.target.value);
+              }}
             />
           </label>
           <label className="text-xs block">
-            联系邮箱
+            {t("profile.email")}
             <input
               className="w-full mt-2"
               type="email"
@@ -701,36 +837,36 @@ export function ProfilePage({ expert = false }: { expert?: boolean }) {
           </label>
           <Button type="submit">
             <Check />
-            {saved ? "资料已保存" : "保存资料"}
+            {saved ? t("profile.saved") : t("profile.save")}
           </Button>
         </form>
         <div className="panel">
-          <h2 className="panel-title">Demo 角色切换</h2>
+          <h2 className="panel-title">{t("profile.switchRole")}</h2>
           <p className="text-xs text-muted-foreground leading-7 mb-6">
-            在同一个浏览器中体验用户、专家与平台运营的完整协作流程。
+            {t("profile.roleDescription")}
           </p>
           <div className="space-y-3">
             <Button asChild variant="outline" className="w-full">
               <Link to="/app">
-                用户研究工作台 <ArrowRight />
+                {t("profile.userWorkspace")} <ArrowRight />
               </Link>
             </Button>
             <Button asChild variant="outline" className="w-full">
               <Link to="/expert/dashboard">
-                专家服务工作台 <ArrowRight />
+                {t("profile.expertWorkspace")} <ArrowRight />
               </Link>
             </Button>
             <Button asChild variant="outline" className="w-full">
               <Link to="/admin">
-                平台管理后台 <ArrowRight />
+                {t("profile.adminWorkspace")} <ArrowRight />
               </Link>
             </Button>
           </div>
           {expert && (
             <p className="text-xs text-muted-foreground leading-7 mt-5">
-              示例认证：智能合约研究领域
+              {t("profile.sampleCertification")}
               <br />
-              认证资料与经历仅为演示，不是真实资质。
+              {t("profile.credentialNote")}
             </p>
           )}
         </div>
@@ -739,6 +875,19 @@ export function ProfilePage({ expert = false }: { expert?: boolean }) {
   );
 }
 export function EarningsPage() {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state } = useDemo();
   const completed = state.orders.filter((o) => o.expertId === "e1" && o.status === "completed");
   const pending = state.orders
@@ -748,44 +897,48 @@ export function EarningsPage() {
   return (
     <div>
       <PageHeading
-        eyebrow="YOUR PROFESSIONAL EARNINGS"
-        title="收益中心"
-        description="每次专业服务的收益与平台分配，都清晰可查。"
-        action={<DemoLabel>所有金额均为示例 · 不可提现</DemoLabel>}
+        eyebrow={t("earnings.eyebrow")}
+        title={t("earnings.title")}
+        description={t("earnings.description")}
+        action={<DemoLabel>{t("earnings.demo")}</DemoLabel>}
       />
       <div className="metric-grid">
-        <Metric label="累计服务收入" value={`¥${total.toFixed(2)}`} />
-        <Metric label="待用户确认金额" value={`¥${pending.toFixed(2)}`} />
-        <Metric label="已结算金额" value={`¥${total.toFixed(2)}`} />
+        <Metric label={t("earnings.totalRevenue")} value={money(total)} />
+        <Metric label={t("earnings.awaitingConfirmation")} value={money(pending)} />
+        <Metric label={t("earnings.settled")} value={money(total)} />
         <Metric
-          label="平台服务佣金"
-          value={`¥${completed.reduce((s, o) => s + commissionSplit(o.amount, o.commission).platform, 0).toFixed(2)}`}
+          label={t("earnings.platformFee")}
+          value={money(
+            completed.reduce((s, o) => s + commissionSplit(o.amount, o.commission).platform, 0),
+          )}
         />
       </div>
       <div className="panel mb-6">
-        <h2 className="panel-title">服务收入趋势 · Demo</h2>
+        <h2 className="panel-title">{t("earnings.trend")}</h2>
         <LineChart />
       </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
             <tr>
-              <th>订单编号</th>
-              <th>服务项目</th>
-              <th>订单金额</th>
-              <th>平台佣金</th>
-              <th>专家获得</th>
-              <th>结算状态</th>
+              <th>{t("orders.orderId")}</th>
+              <th>{t("orders.services")}</th>
+              <th>{t("earnings.orderAmount")}</th>
+              <th>{t("orders.commission")}</th>
+              <th>{t("earnings.expertShare")}</th>
+              <th>{t("earnings.settlementStatus")}</th>
             </tr>
           </thead>
           <tbody>
             {completed.map((o) => (
               <tr key={o.id}>
                 <td className="font-mono">{o.id}</td>
-                <td>{o.service}</td>
-                <td>¥{o.amount}</td>
-                <td>¥{commissionSplit(o.amount, o.commission).platform}</td>
-                <td className="text-success">¥{commissionSplit(o.amount, o.commission).expert}</td>
+                <td>{localizeService(o.service)}</td>
+                <td>{money(o.amount)}</td>
+                <td>{money(commissionSplit(o.amount, o.commission).platform)}</td>
+                <td className="text-success">
+                  {money(commissionSplit(o.amount, o.commission).expert)}
+                </td>
                 <td>
                   <Status value="completed" />
                 </td>
@@ -793,87 +946,101 @@ export function EarningsPage() {
             ))}
           </tbody>
         </table>
-        {!completed.length && (
-          <div className="empty-state">
-            尚无完成的服务订单。用户确认交付后，收益将在这里同步显示。
-          </div>
-        )}
+        {!completed.length && <div className="empty-state">{t("earnings.empty")}</div>}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-5">
-        当前 Demo 假定用户确认后即时结算。正式佣金与结算政策尚未确定。
-      </p>
+      <p className="text-[11px] text-muted-foreground mt-5">{t("earnings.policyNote")}</p>
     </div>
   );
 }
 export function AdminHome({ analytics = false }: { analytics?: boolean }) {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state } = useDemo();
-  const [range, setRange] = useState("近 30 天");
+  const [range, setRange] = useState("30d");
   const completed = state.orders.filter((o) => o.status === "completed");
   const revenue = completed.reduce(
     (s, o) => s + commissionSplit(o.amount, o.commission).platform,
     0,
   );
-  const multiplier = range === "近 7 天" ? 0.35 : range === "近 90 天" ? 2.6 : 1;
+  const multiplier = range === "7d" ? 0.35 : range === "90d" ? 2.6 : 1;
   return (
     <div className="fade-in">
       <PageHeading
-        eyebrow="PLATFORM OVERVIEW"
-        title={analytics ? "平台数据分析" : "平台运行概览"}
-        description="统一查看研究、专家服务与订单表现，跟踪平台协作链路。"
+        eyebrow={t("admin.eyebrow")}
+        title={analytics ? t("admin.analyticsTitle") : t("admin.overviewTitle")}
+        description={t("admin.description")}
         action={
           <div className="flex gap-3 items-center">
             <DemoLabel />
             <select
-              aria-label="统计时间范围"
+              aria-label={t("admin.rangeLabel")}
               value={range}
               onChange={(e) => setRange(e.target.value)}
             >
-              <option>近 7 天</option>
-              <option>近 30 天</option>
-              <option>近 90 天</option>
+              <option value="7d">{t("admin.range.7d")}</option>
+              <option value="30d">{t("admin.range.30d")}</option>
+              <option value="90d">{t("admin.range.90d")}</option>
             </select>
           </div>
         }
       />
       <div className="metric-grid">
-        <Metric label="注册用户 · Demo" value={Math.round(1286 * multiplier).toLocaleString()} />
-        <Metric label="累计研究任务" value={state.research.length} />
-        <Metric label="注册专家" value={state.experts.length} />
-        <Metric label="平台服务收入" value={`¥${revenue.toFixed(2)}`} />
+        <Metric label={t("admin.registeredUsers")} value={number(Math.round(1286 * multiplier))} />
+        <Metric label={t("admin.totalResearch")} value={number(state.research.length)} />
+        <Metric label={t("admin.registeredExperts")} value={number(state.experts.length)} />
+        <Metric label={t("admin.serviceRevenue")} value={money(revenue)} />
       </div>
       <div className="grid grid-cols-2 gap-6 two-col">
         <div className="panel">
-          <h2 className="panel-title">研究与用户增长 · {range}</h2>
-          <LineChart short={range === "近 7 天"} />
+          <h2 className="panel-title">
+            {t("admin.growthTitle", { range: t(`admin.range.${range}`) })}
+          </h2>
+          <LineChart short={range === "7d"} />
           <div className="flex gap-5 text-[10px] text-muted-foreground mt-5">
             <span className="flex gap-2 items-center">
               <span className="size-2 bg-primary rounded-full" />
-              研究任务
+              {t("admin.researchTasks")}
             </span>
             <span className="flex gap-2 items-center">
               <span className="size-2 bg-success rounded-full" />
-              活跃用户
+              {t("admin.activeUsers")}
             </span>
-            <span className="ml-auto">模拟趋势</span>
+            <span className="ml-auto">{t("admin.simulatedTrend")}</span>
           </div>
         </div>
         <div className="panel">
-          <h2 className="panel-title">服务订单增长 · Demo</h2>
+          <h2 className="panel-title">{t("admin.orderGrowth")}</h2>
           <div className="bar-chart">
             {[35, 48, 39, 62, 56, 78, 91, 85, 112, 126].map((n, i) => (
               <div className="bar-column" key={i}>
-                <svg width="36" height="140" viewBox="0 0 36 140" aria-label={`示例周 ${i + 1}`}>
+                <svg
+                  width="36"
+                  height="140"
+                  viewBox="0 0 36 140"
+                  aria-label={t("admin.demoWeek", { week: number(i + 1) })}
+                >
                   <rect
                     x="0"
-                    y={140 - n * (range === "近 7 天" ? 0.75 : 1)}
+                    y={140 - n * (range === "7d" ? 0.75 : 1)}
                     width="36"
-                    height={n * (range === "近 7 天" ? 0.75 : 1)}
+                    height={n * (range === "7d" ? 0.75 : 1)}
                     rx="3"
                     fill="var(--primary)"
                     opacity={i % 2 ? 0.55 : 0.9}
                   />
                 </svg>
-                <span>W{i + 1}</span>
+                <span>{t("admin.week", { week: number(i + 1) })}</span>
               </div>
             ))}
           </div>
@@ -881,33 +1048,46 @@ export function AdminHome({ analytics = false }: { analytics?: boolean }) {
       </div>
       <div className="metric-grid">
         <Metric
-          label="专业研究使用量"
-          value={state.research.filter((r) => r.mode === "pro").length}
+          label={t("admin.proUsage")}
+          value={number(state.research.filter((r) => r.mode === "pro").length)}
         />
         <Metric
-          label="订单完成率"
-          value={`${Math.round((completed.length / Math.max(1, state.orders.length)) * 100)}%`}
+          label={t("admin.completionRate")}
+          value={t("admin.percentage", {
+            value: number(Math.round((completed.length / Math.max(1, state.orders.length)) * 100)),
+          })}
         />
         <Metric
-          label="待审核专家"
-          value={state.experts.filter((e) => e.review === "pending").length}
+          label={t("admin.pendingExperts")}
+          value={number(state.experts.filter((e) => e.review === "pending").length)}
         />
-        <Metric label="已完成订单" value={completed.length} />
+        <Metric label={t("admin.completedOrders")} value={number(completed.length)} />
       </div>
       {analytics ? (
         <div className="panel">
-          <h2 className="panel-title">转化与服务指标</h2>
+          <h2 className="panel-title">{t("admin.conversionMetrics")}</h2>
           <div className="grid grid-cols-3 max-md:grid-cols-2 gap-6">
             {[
-              ["普通模式使用量", state.research.filter((r) => r.mode === "normal").length],
               [
-                "专业模式占比",
-                `${Math.round((state.research.filter((r) => r.mode === "pro").length / Math.max(1, state.research.length)) * 100)}%`,
+                t("admin.normalUsage"),
+                number(state.research.filter((r) => r.mode === "normal").length),
               ],
-              ["专家服务转化率", "暂无可验证数据"],
-              ["专家复购率", "暂无可验证数据"],
-              ["用户活跃度", "Demo 示例趋势"],
-              ["平台佣金收入", `¥${revenue}`],
+              [
+                t("admin.proShare"),
+                t("admin.percentage", {
+                  value: number(
+                    Math.round(
+                      (state.research.filter((r) => r.mode === "pro").length /
+                        Math.max(1, state.research.length)) *
+                        100,
+                    ),
+                  ),
+                }),
+              ],
+              [t("admin.expertConversion"), t("admin.noVerifiedData")],
+              [t("admin.repeatPurchase"), t("admin.noVerifiedData")],
+              [t("admin.userActivity"), t("admin.demoTrend")],
+              [t("admin.commissionRevenue"), money(revenue)],
             ].map(([k, v]) => (
               <div className="border-t border-border pt-4" key={k}>
                 <p className="text-xs text-muted-foreground">{k}</p>
@@ -919,23 +1099,34 @@ export function AdminHome({ analytics = false }: { analytics?: boolean }) {
       ) : (
         <>
           <div className="flex justify-between items-center mb-3">
-            <h2 className="text-lg">最近服务订单</h2>
+            <h2 className="text-lg">{t("admin.recentOrders")}</h2>
             <Button asChild variant="link">
               <Link to="/admin/orders">
-                查看全部 <ArrowRight />
+                {t("orders.viewAll")} <ArrowRight />
               </Link>
             </Button>
           </div>
           <Orders role="admin" embedded />
         </>
       )}
-      <p className="text-[10px] text-muted-foreground mt-6">
-        用户规模与趋势为模拟样例；研究、专家、订单与佣金数据根据当前 Demo 操作同步计算。
-      </p>
+      <p className="text-[10px] text-muted-foreground mt-6">{t("admin.dataNote")}</p>
     </div>
   );
 }
 export function AdminExperts() {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state, update } = useDemo();
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<string | null>(null);
@@ -944,7 +1135,7 @@ export function AdminExperts() {
   const rows = state.experts.filter(
     (e) =>
       (filter === "all" || e.review === filter) &&
-      (e.name + e.field).toLowerCase().includes(search.toLowerCase()),
+      (e.name + e.field + expertField(e)).toLowerCase().includes(search.toLowerCase()),
   );
   function review(status: ReviewStatus) {
     update((s) => ({
@@ -956,39 +1147,43 @@ export function AdminExperts() {
   return (
     <div>
       <PageHeading
-        eyebrow="EXPERT QUALITY CONTROL"
-        title="专家审核"
-        description="专业领域、服务标准与示例资料的审核管理。"
+        eyebrow={t("admin.experts.eyebrow")}
+        title={t("admin.experts.title")}
+        description={t("admin.experts.description")}
         action={<DemoLabel />}
       />
       <div className="filters">
         <div className="search-field">
           <Search />
           <input
-            aria-label="搜索审核专家"
-            placeholder="搜索姓名或专业领域"
+            aria-label={t("admin.experts.searchLabel")}
+            placeholder={t("admin.experts.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select aria-label="审核状态" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="all">全部审核状态</option>
-          <option value="pending">待审核</option>
-          <option value="approved">审核通过</option>
-          <option value="materials">需要补充材料</option>
-          <option value="rejected">已拒绝</option>
+        <select
+          aria-label={t("admin.experts.status")}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="all">{t("admin.experts.allStatuses")}</option>
+          <option value="pending">{t("admin.experts.pending")}</option>
+          <option value="approved">{t("admin.experts.approved")}</option>
+          <option value="materials">{t("admin.experts.materialsNeeded")}</option>
+          <option value="rejected">{t("admin.experts.rejected")}</option>
         </select>
       </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
             <tr>
-              <th>申请专家</th>
-              <th>申请领域</th>
-              <th>认证等级</th>
-              <th>申请时间</th>
-              <th>审核状态</th>
-              <th>操作</th>
+              <th>{t("admin.experts.applicant")}</th>
+              <th>{t("admin.experts.field")}</th>
+              <th>{t("experts.certificationLevel")}</th>
+              <th>{t("admin.experts.appliedAt")}</th>
+              <th>{t("admin.experts.status")}</th>
+              <th>{t("orders.actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -1000,26 +1195,26 @@ export function AdminExperts() {
                     {e.name}
                   </span>
                 </td>
-                <td>{e.field}</td>
-                <td>示例专业认证</td>
-                <td>2026-12-03</td>
+                <td>{expertField(e)}</td>
+                <td>{t("experts.sampleCertification")}</td>
+                <td>{formatDate("2026-12-03")}</td>
                 <td>
                   {e.review === "pending" ? (
-                    <span className="status pending">待审核</span>
+                    <span className="status pending">{t("admin.experts.pending")}</span>
                   ) : (
                     <Status value={e.review} />
                   )}
                 </td>
                 <td>
                   <Button variant="ghost" size="sm" onClick={() => setSelected(e.id)}>
-                    查看资料 <ArrowRight />
+                    {t("admin.experts.viewProfile")} <ArrowRight />
                   </Button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!rows.length && <div className="empty-state">没有符合条件的申请资料。</div>}
+        {!rows.length && <div className="empty-state">{t("admin.experts.empty")}</div>}
       </div>
       <Dialog
         open={Boolean(expert)}
@@ -1028,38 +1223,43 @@ export function AdminExperts() {
         }}
       >
         <DialogContent>
-          <DialogTitle>审核专家 · {expert?.name}</DialogTitle>
-          <DialogDescription>Demo 示例资质，不表示真实专业认证。</DialogDescription>
+          <DialogTitle>
+            {t("admin.experts.dialogTitle")} {expert?.name}
+          </DialogTitle>
+          <DialogDescription>{t("admin.experts.demoNote")}</DialogDescription>
           {expert && (
             <>
               <div className="flex gap-3 items-center">
                 <Avatar expert={expert} />
                 <div>
-                  <p className="font-semibold">{expert.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">申请领域：{expert.field}</p>
+                  <p className="font-semibold">{expertTitle(expert)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {t("admin.experts.fieldLabel")}
+                    {expertField(expert)}
+                  </p>
                 </div>
               </div>
-              <p className="text-sm leading-8 text-muted-foreground">{expert.bio}</p>
+              <p className="text-sm leading-8 text-muted-foreground">{expertBio(expert)}</p>
               <div className="bg-muted p-4 text-xs leading-7 rounded-md">
-                提交材料：Demo 研究作品、服务标准、专业介绍。
+                {t("admin.experts.materials")}
                 <br />
-                示例公开作品：Nova Protocol 研究复核。
+                {t("admin.experts.publicWork")}
               </div>
               <Button asChild variant="outline">
                 <Link to="/app/experts/$id" params={{ id: expert.id }}>
-                  查看完整示例资料
+                  {t("admin.experts.fullProfile")}
                 </Link>
               </Button>
               <div className="flex gap-2 flex-wrap">
                 <Button onClick={() => review("approved")}>
                   <Check />
-                  审核通过
+                  {t("admin.experts.approved")}
                 </Button>
                 <Button variant="outline" onClick={() => review("materials")}>
-                  要求补充材料
+                  {t("admin.experts.requestMaterials")}
                 </Button>
                 <Button variant="destructive" onClick={() => review("rejected")}>
-                  拒绝申请
+                  {t("admin.experts.reject")}
                 </Button>
               </div>
             </>
@@ -1070,35 +1270,53 @@ export function AdminExperts() {
   );
 }
 export function AdminResearch() {
+  const { t } = useTranslation();
+  const {
+    expertField,
+    expertTitle,
+    expertBio,
+    expertResponse,
+    service: localizeService,
+    subject,
+    demoText,
+    formatDate,
+    money,
+    number,
+  } = useDemoI18n();
   const { state } = useDemo();
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState("all");
   const rows = state.research.filter(
     (r) =>
-      r.subject.toLowerCase().includes(search.toLowerCase()) && (mode === "all" || r.mode === mode),
+      subject(r.subject).toLowerCase().includes(search.toLowerCase()) &&
+      (mode === "all" || r.mode === mode),
   );
   return (
     <div>
       <PageHeading
-        eyebrow="RESEARCH OPERATIONS"
-        title="研究任务管理"
-        description="查看任务执行、模拟数据获取与报告生成状态。"
+        eyebrow={t("admin.research.eyebrow")}
+        title={t("admin.research.title")}
+        description={t("admin.research.description")}
         action={<DemoLabel />}
       />
       <div className="filters">
         <div className="search-field">
           <Search />
           <input
-            aria-label="搜索管理研究"
-            placeholder="搜索研究对象"
+            aria-label={t("admin.research.searchLabel")}
+            placeholder={t("admin.research.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select aria-label="管理研究模式" value={mode} onChange={(e) => setMode(e.target.value)}>
-          <option value="all">全部模式</option>
-          <option value="normal">普通模式</option>
-          <option value="pro">专业模式</option>
+        <select
+          aria-label={t("admin.research.modeFilter")}
+          value={mode}
+          onChange={(e) => setMode(e.target.value)}
+        >
+          <option value="all">{t("admin.research.allModes")}</option>
+          <option value="normal">{t("admin.research.normal")}</option>
+          <option value="pro">{t("admin.research.pro")}</option>
         </select>
       </div>
       <div className="table-wrap">
@@ -1106,15 +1324,15 @@ export function AdminResearch() {
           <thead>
             <tr>
               {[
-                "任务 / 研究对象",
-                "研究模式",
-                "创建时间",
-                "执行状态",
-                "数据获取",
-                "报告状态",
-                "操作",
-              ].map((t) => (
-                <th key={t}>{t}</th>
+                t("admin.research.subjectColumn"),
+                t("admin.research.mode"),
+                t("orders.created"),
+                t("admin.research.executionStatus"),
+                t("admin.research.dataRetrieval"),
+                t("admin.research.reportStatus"),
+                t("orders.actions"),
+              ].map((label) => (
+                <th key={label}>{label}</th>
               ))}
             </tr>
           </thead>
@@ -1122,25 +1340,25 @@ export function AdminResearch() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <p>{r.subject}</p>
+                  <p>{subject(r.subject)}</p>
                   <p className="font-mono text-[10px] text-muted-foreground mt-1">{r.id}</p>
                 </td>
-                <td>{r.mode === "pro" ? "专业模式" : "普通模式"}</td>
-                <td>{r.created}</td>
+                <td>{r.mode === "pro" ? t("admin.research.pro") : t("admin.research.normal")}</td>
+                <td>{formatDate(r.created)}</td>
                 <td>
                   <Status value="completed" />
                 </td>
-                <td>模拟数据 · 非实时</td>
-                <td>已生成</td>
+                <td>{t("admin.research.simulatedData")}</td>
+                <td>{t("admin.research.generated")}</td>
                 <td>
                   <Button asChild variant="ghost" size="sm">
                     {r.mode === "pro" ? (
                       <Link to="/app/report/$id/pro" params={{ id: r.id }}>
-                        查看报告 <ArrowRight />
+                        {t("admin.research.viewReport")} <ArrowRight />
                       </Link>
                     ) : (
                       <Link to="/app/report/$id" params={{ id: r.id }}>
-                        查看报告 <ArrowRight />
+                        {t("admin.research.viewReport")} <ArrowRight />
                       </Link>
                     )}
                   </Button>
@@ -1149,7 +1367,7 @@ export function AdminResearch() {
             ))}
           </tbody>
         </table>
-        {!rows.length && <div className="empty-state">没有找到研究任务。</div>}
+        {!rows.length && <div className="empty-state">{t("admin.research.empty")}</div>}
       </div>
     </div>
   );
