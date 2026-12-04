@@ -168,7 +168,7 @@
   "expansion.supply": "Engineering, Manufacturing and Supply Chain",
   "expansion.note": "Platform capabilities can be reused; each new industry still requires independent data sources, research rules and expert certification systems.",
   "product.title": "Start with a question and get clear, easy-to-understand research results.",
-  "product.description": "General AI research is the first step; professional research and human expert services are available to you on demand.",
+  "product.description": "Standard AI research is the first step; professional research and human expert services are available on demand.",
   "product.action": "Try the AI research workspace",
   "product.normalTitle": "How standard research works",
   "product.normalDescription": "Just enter the research object, and AI automatically collects public information, organizes evidence, and generates concise reports.",
@@ -213,7 +213,7 @@
   "cases.description": "Experience the complete research process from simple investigation to professional review through the fictional Nova Protocol.",
   "cases.normalText": "Use plain language to understand the project, focus on the three most important items, and clearly distinguish between verified and unconfirmed information.",
   "cases.proText": "Dive into contract permissions, wallet holdings, fund flows, Tokenomics, project fundamentals and development activities, cross-check evidence and identify unresolved issues.",
-  "cases.readNormal": "Read general reports",
+  "cases.readNormal": "Read the standard report",
   "cases.readPro": "Read professional reports",
   "cases.evidencePreview": "Research evidence preview",
   "cases.note": "Nova Protocol is a fictitious project. The report here does not represent an evaluation of any real project and does not constitute investment advice.",
@@ -510,5 +510,11 @@
   "data.opinion.supplement": "Additional information",
   "data.opinion.agree": "Agree with AI conclusion",
   "data.opinion.disagree": "Different opinion",
-  "data.opinion.verify": "Further verification needed"
+  "data.opinion.verify": "Further verification needed",
+  "common.aiResearch": "AI Research",
+  "shell.demoEnvironmentLabel": "Demo environment",
+  "home.inputEyebrow": "From a question to a clear answer",
+  "home.reportEyebrow": "A report you can understand",
+  "home.engineEyebrow": "AI research engine",
+  "business.serviceEyebrow": "Service economics"
 }

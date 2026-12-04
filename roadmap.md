@@ -6,7 +6,7 @@
 - [x] Expert operations: availability, services, delivery, profile and earnings.
 - [x] Administration: reviews, orders, research and analytics.
 - [x] Persist Demo state, test business rules and verify full cross-role flow and mobile layout.
-- [ ] Rebalance home, product and workspace around normal AI research; keep pro research and experts optional.
-- [ ] Add persistent zh-CN, en, zh-TW, ja and ko resources, shared language switcher and localized Demo content.
-- [ ] Localize all 27 route metadata entries and verify language coverage, layout and state preservation.
-- [ ] Re-run business tests and verify research, expert delivery, administration and five-language browser flows.
+- [x] Rebalance home, product and workspace around normal AI research; keep pro research and experts optional.
+- [x] Add persistent zh-CN, en, zh-TW, ja and ko resources, shared language switcher and localized Demo content.
+- [x] Localize all 27 original route metadata entries and verify language coverage, layout and state preservation.
+- [x] Re-run business tests and verify research, expert delivery, administration and five-language browser flows.

@@ -146,7 +146,7 @@ function OptionalExpert() {
           <Network size={22} />
         </div>
         <div>
-          <div className="eyebrow">OPTIONAL HUMAN REVIEW</div>
+          <div className="eyebrow">{t("common.expertCtaButton")}</div>
           <h2>{t("home.expertTitle")}</h2>
           <p className="section-description">{t("home.expertDescription")}</p>
         </div>
@@ -171,7 +171,7 @@ export function HomePage() {
           <div className="hero-heading fade-in">
             <div className="eyebrow">
               <span className="size-1.5 rounded-full bg-primary" />
-              AI RESEARCH FOR EVERYONE
+              {t("seo.home.title")}
             </div>
             <h1>
               {t("home.heroTitle")}
@@ -207,7 +207,7 @@ export function HomePage() {
       <section className="section container-page">
         <div className="section-top">
           <div>
-            <div className="eyebrow">FROM A QUESTION TO A CLEAR ANSWER</div>
+            <div className="eyebrow">{t("home.inputEyebrow")}</div>
             <h2>{t("home.inputTitle")}</h2>
             <p className="section-description">{t("home.inputDescription")}</p>
           </div>
@@ -248,7 +248,7 @@ export function HomePage() {
         <div className="container-page">
           <div className="section-top">
             <div>
-              <div className="eyebrow">A REPORT YOU CAN UNDERSTAND</div>
+              <div className="eyebrow">{t("home.reportEyebrow")}</div>
               <h2>{t("home.reportTitle")}</h2>
               <p className="section-description">{t("home.reportDescription")}</p>
             </div>
@@ -298,7 +298,7 @@ export function HomePage() {
       <section className="section bg-muted border-y border-border">
         <div className="container-page grid grid-cols-2 gap-10 two-col">
           <div>
-            <div className="eyebrow">THE EVIDENCE LAYER</div>
+            <div className="eyebrow">{t("product.evidenceTitle")}</div>
             <h2>{t("home.evidenceTitle")}</h2>
             <p className="section-description">{t("home.evidenceDescription")}</p>
             <Button asChild variant="link" className="px-0 mt-5">
@@ -316,7 +316,7 @@ export function HomePage() {
       <section className="section container-page">
         <div className="section-top">
           <div>
-            <div className="eyebrow">AI RESEARCH ENGINE</div>
+            <div className="eyebrow">{t("home.engineEyebrow")}</div>
             <h2>{t("home.engineTitle")}</h2>
             <p className="section-description">{t("home.engineDescription")}</p>
           </div>
@@ -336,7 +336,7 @@ export function HomePage() {
       <section className="section container-page">
         <div className="section-top">
           <div>
-            <div className="eyebrow">A SUSTAINABLE RESEARCH PLATFORM</div>
+            <div className="eyebrow">{t("seo.business.title")}</div>
             <h2>{t("home.businessTitle")}</h2>
             <p className="section-description">{t("home.businessDescription")}</p>
           </div>
@@ -371,7 +371,7 @@ export function ProductPage() {
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="AI RESEARCH, MADE CLEAR"
+        eyebrow={t("seo.product.title")}
         title={t("product.title")}
         description={t("product.description")}
         action={
@@ -383,7 +383,7 @@ export function ProductPage() {
         }
       />
       <section className="section">
-        <div className="eyebrow">01 · NORMAL AI RESEARCH</div>
+        <div className="eyebrow">01 · {t("research.normalMode")}</div>
         <h2>{t("product.normalTitle")}</h2>
         <p className="section-description">{t("product.normalDescription")}</p>
         <div className="workflow mt-7">
@@ -399,7 +399,7 @@ export function ProductPage() {
       <section className="section border-t border-border">
         <div className="grid grid-cols-2 gap-10 two-col items-start">
           <div>
-            <div className="eyebrow">02 · NORMAL REPORT</div>
+            <div className="eyebrow">02 · {t("report.normalReport")}</div>
             <h2>{t("product.reportTitle")}</h2>
             <p className="section-description">{t("product.reportDescription")}</p>
             <Button asChild variant="link" className="px-0 mt-5">
@@ -421,7 +421,7 @@ export function ProductPage() {
         </div>
       </section>
       <section className="section border-t border-border">
-        <div className="eyebrow">03 · PROFESSIONAL RESEARCH</div>
+        <div className="eyebrow">03 · {t("research.proMode")}</div>
         <h2>{t("product.proTitle")}</h2>
         <p className="section-description">{t("product.proDescription")}</p>
         <div className="grid grid-cols-3 max-md:grid-cols-2 gap-4 mt-6">
@@ -440,14 +440,14 @@ export function ProductPage() {
       </section>
       <section className="section border-t border-border grid grid-cols-2 gap-10 two-col">
         <div>
-          <div className="eyebrow">04 · THE EVIDENCE LAYER</div>
+          <div className="eyebrow">04 · {t("product.evidenceTitle")}</div>
           <h2>{t("product.evidenceTitle")}</h2>
           <p className="section-description">{t("product.evidenceDescription")}</p>
         </div>
         <EvidenceList />
       </section>
       <section className="section border-t border-border">
-        <div className="eyebrow">05 · AI RESEARCH ENGINE</div>
+        <div className="eyebrow">05 · {t("home.engineEyebrow")}</div>
         <h2>{t("product.engineTitle")}</h2>
         <p className="section-description">{t("product.engineDescription")}</p>
         <div className="grid grid-cols-4 max-md:grid-cols-2 gap-5 mt-7">
@@ -461,7 +461,7 @@ export function ProductPage() {
         </div>
       </section>
       <section className="section border-t border-border">
-        <div className="eyebrow">06 · OPTIONAL HUMAN EXPERTISE</div>
+        <div className="eyebrow">06 · {t("common.expertCtaButton")}</div>
         <h2>{t("product.expertTitle")}</h2>
         <p className="section-description">{t("product.expertDescription")}</p>
         <div className="flex gap-3 mt-7 flex-wrap">
@@ -484,7 +484,7 @@ export function HowItWorksPage() {
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="HOW EVIDENCEX WORKS"
+        eyebrow={t("seo.how.title")}
         title={t("how.title")}
         description={t("how.description")}
         action={
@@ -518,7 +518,7 @@ export function ResearchPage() {
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="RESEARCH IN PRACTICE"
+        eyebrow={t("seo.cases.title")}
         title={t("cases.title")}
         description={t("cases.description")}
         action={<DemoLabel />}
@@ -566,7 +566,7 @@ export function BusinessPage() {
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="THE BUSINESS OF BETTER RESEARCH"
+        eyebrow={t("seo.business.title")}
         title={t("business.title")}
         description={t("business.description")}
       />
@@ -585,7 +585,7 @@ export function BusinessPage() {
       </div>
       <div className="grid grid-cols-2 gap-10 two-col border-y border-border py-10">
         <div>
-          <div className="eyebrow">SERVICE ECONOMICS</div>
+          <div className="eyebrow">{t("business.serviceEyebrow")}</div>
           <h2 className="text-2xl mt-4">{t("business.splitTitle")}</h2>
           <p className="section-description">{t("business.splitDescription")}</p>
           <p className="text-xs text-muted-foreground leading-7 mt-7">{t("business.legalNote")}</p>
@@ -660,7 +660,7 @@ export function AboutPage() {
   return (
     <div className="container-page section fade-in">
       <PageHeading
-        eyebrow="ABOUT EVIDENCEX"
+        eyebrow={t("seo.about.title")}
         title={t("about.title")}
         description={t("common.sloganEn")}
       />

@@ -153,7 +153,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className="app-sidebar">
         <Logo />
         <div className="sidebar-label">
-          {admin ? "PLATFORM ADMIN" : expert ? "EXPERT WORKSPACE" : "RESEARCH WORKSPACE"}
+          {admin ? t("shell.admin") : expert ? t("shell.expert") : t("shell.workspace")}
         </div>
         <nav className="side-nav">
           {nav.map((item) => (
@@ -167,7 +167,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="px-3 pb-5 border-b border-brand-foreground/10">
             <div className="flex gap-2 items-center mb-2">
               <span className="online-dot" />
-              DEMO ENVIRONMENT
+              {t("shell.demoEnvironmentLabel")}
             </div>
             <p className="leading-6 opacity-70">{t("shell.demoEnvironment")}</p>
           </div>

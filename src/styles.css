@@ -1223,6 +1223,12 @@
   .report-basic-info {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .app-topbar .brand-logo {
+    min-width: 32px;
+  }
+  .app-topbar .brand-logo > span {
+    display: none;
+  }
   .app-topbar .role-select {
     max-width: 80px;
   }

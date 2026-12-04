@@ -93,7 +93,7 @@ export function Workspace({
   return (
     <div className="fade-in">
       <PageHeading
-        eyebrow="YOUR AI RESEARCH WORKSPACE"
+        eyebrow={t("seo.workspace.title")}
         title={t(
           historyOnly
             ? "workspace.historyTitle"

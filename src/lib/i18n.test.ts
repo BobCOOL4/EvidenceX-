@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import i18n, { changeAppLanguage, LANGUAGE_STORAGE_KEY, languages, storedLanguage } from "./i18n";
 import { formatDemoDate } from "./demo/localize";
+import { evidence, initialExperts, services } from "./demo/model";
 
 describe("EvidenceX internationalization", () => {
   beforeEach(() => localStorage.clear());
@@ -35,6 +36,34 @@ describe("EvidenceX internationalization", () => {
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("ko");
     expect(localStorage.getItem("evidencex-demo-v1")).toContain("keep-me");
     expect(i18n.resolvedLanguage).toBe("ko");
+  });
+
+  it("translates every fixed evidence, expert, service, and research type", () => {
+    const serviceKeys = ["instant", "scheduled", "metric", "contract", "report", "custom"];
+    const researchKeys = ["project", "contract", "wallet", "token", "custom"];
+    for (const { code } of languages) {
+      for (const item of evidence) {
+        for (const field of ["title", "source", "description"]) {
+          expect(
+            i18n.getResource(code, "translation", `data.evidence.${item.id}.${field}`),
+            `${code}:${item.id}:${field}`,
+          ).toBeTruthy();
+        }
+      }
+      for (const expert of initialExperts) {
+        expect(
+          i18n.getResource(code, "translation", `data.experts.${expert.id}.title`),
+        ).toBeTruthy();
+        expect(i18n.getResource(code, "translation", `data.experts.${expert.id}.bio`)).toBeTruthy();
+      }
+      expect(services).toHaveLength(serviceKeys.length);
+      serviceKeys.forEach((key) =>
+        expect(i18n.getResource(code, "translation", `data.service.${key}`)).toBeTruthy(),
+      );
+      researchKeys.forEach((key) =>
+        expect(i18n.getResource(code, "translation", `data.researchType.${key}`)).toBeTruthy(),
+      );
+    }
   });
 
   it("formats stable Demo dates for the active locale", () => {

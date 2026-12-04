@@ -510,5 +510,11 @@
   "data.opinion.supplement": "追加情報",
   "data.opinion.agree": "AIの結論に同意する",
   "data.opinion.disagree": "反対する",
-  "data.opinion.verify": "さらなる検証が必要"
+  "data.opinion.verify": "さらなる検証が必要",
+  "common.aiResearch": "AI リサーチ",
+  "shell.demoEnvironmentLabel": "デモ環境",
+  "home.inputEyebrow": "疑問から明確な答えへ",
+  "home.reportEyebrow": "誰もが理解できるレポート",
+  "home.engineEyebrow": "AI リサーチエンジン",
+  "business.serviceEyebrow": "サービスエコノミクス"
 }

@@ -268,7 +268,7 @@ export function Preview() {
             <span className="size-2 rounded-full bg-border" />
             <span className="size-2 rounded-full bg-border" />
           </div>
-          <span>EvidenceX / AI Research</span>
+          <span>EvidenceX / {t("common.aiResearch")}</span>
         </div>
         <DemoLabel />
       </div>
@@ -286,7 +286,7 @@ export function Preview() {
             <ShieldCheck size={14} />
             {t("nav.proResearch")}
           </div>
-          <p className="text-[9px] text-muted-foreground mt-20 px-2">AI RESEARCH</p>
+          <p className="text-[9px] text-muted-foreground mt-20 px-2">{t("common.aiResearch")}</p>
         </div>
         <div className="preview-report">
           <div className="flex items-center justify-between mb-5">

@@ -18,7 +18,7 @@
   "common.expertCtaText": "邀請專業人士解釋、複查或補充研究，保留每一步的證據。",
   "common.expertCtaButton": "專家解讀（可選）",
   "common.expertCtaNote": "專家資料與服務價格為 Demo 範例",
-  "common.sloganEn": "Professional Research, Within Everyone’s Reach.",
+  "common.sloganEn": "讓專業研究能力，觸手可及。",
   "common.login": "登入",
   "common.startResearch": "開始研究",
   "common.startAiResearch": "開始 AI 研究",
@@ -510,5 +510,11 @@
   "data.opinion.supplement": "補充說明",
   "data.opinion.agree": "同意 AI 結論",
   "data.opinion.disagree": "不同意見",
-  "data.opinion.verify": "需要進一步核驗"
+  "data.opinion.verify": "需要進一步核驗",
+  "common.aiResearch": "AI 研究",
+  "shell.demoEnvironmentLabel": "示範環境",
+  "home.inputEyebrow": "從一個問題到清晰答案",
+  "home.reportEyebrow": "人人都能讀懂的報告",
+  "home.engineEyebrow": "AI 研究引擎",
+  "business.serviceEyebrow": "服務經濟模型"
 }
